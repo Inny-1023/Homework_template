@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>의지박약 자매 홈트 대결</title>
+
+<!-- Tailwind CSS (CDN) -->
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<!-- PeerJS (WebRTC 쉽게 쓰기) -->
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<!-- canvas-confetti (승리 폭죽) -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+<style>
+  :root { color-scheme: dark; }
+  html, body { background: #09090b; }
+  body { font-family: 'Noto Sans KR', system-ui, sans-serif; }
+  .font-display { font-family: 'Black Han Sans', 'Noto Sans KR', sans-serif; letter-spacing: .01em; }
+  .mirror { transform: scaleX(-1); }
+  .neon-text { text-shadow: 0 0 12px rgba(52,211,153,.8), 0 0 32px rgba(34,211,238,.45); }
+  .coral-text { text-shadow: 0 0 14px rgba(251,113,133,.8); }
+  .glass { background: rgba(24,24,27,.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .chip { display:inline-flex; align-items:center; gap:.35rem; padding:.3rem .7rem; border-radius:9999px; background:#18181b; border:1px solid #27272a; font-size:.85rem; font-weight:700; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; padding:.7rem 1.2rem; border-radius:.9rem; font-weight:800; transition: transform .12s, background .2s, box-shadow .2s, opacity .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-primary { background: linear-gradient(135deg,#34d399,#22d3ee); color:#04130e; box-shadow: 0 0 24px rgba(52,211,153,.35); }
+  .btn-primary:hover:not(:disabled) { box-shadow: 0 0 36px rgba(52,211,153,.6); }
+  .btn-ghost { background:#18181b; border:1px solid #3f3f46; color:#e4e4e7; }
+  .btn-ghost:hover:not(:disabled) { background:#27272a; }
+  .btn-coral { background:#fb7185; color:#1a0508; }
+  .seg { padding:.5rem .9rem; border-radius:.7rem; border:1px solid #3f3f46; background:#18181b; font-weight:700; }
+  .seg.on { background:#34d399; color:#04130e; border-color:#34d399; box-shadow:0 0 16px rgba(52,211,153,.45); }
+  .seg:disabled { cursor: default; }
+  .field { background:#0f0f12; border:1px solid #3f3f46; border-radius:.7rem; padding:.55rem .75rem; color:#f4f4f5; }
+  .field:focus { outline:2px solid #34d399; outline-offset:1px; }
+  .field:disabled { opacity:.85; }
+  .stage { height: 34vh; }
+  @media (min-width: 768px) { .stage { height: calc(100vh - 290px); min-height: 300px; } }
+  .rep-pop { animation: pop .6s ease-out forwards; }
+  @keyframes pop { 0% { transform: translate(-50%,0) scale(.6); opacity:0 } 20% { opacity:1; transform: translate(-50%,-10px) scale(1.15) } 100% { opacity:0; transform: translate(-50%,-70px) scale(1) } }
+  .count-num { animation: countIn .9s ease-out; }
+  @keyframes countIn { 0% { transform: scale(2.4); opacity:0 } 30% { transform: scale(1); opacity:1 } 100% { transform: scale(.85); opacity:.9 } }
+  .flash-on { animation: flash 1.2s ease-out; }
+  @keyframes flash { 0%,30%,60% { opacity:1 } 15%,45%,100% { opacity:0 } }
+  .dice-roll { animation: roll .5s ease-out; }
+  @keyframes roll { from { transform: rotate(0) scale(1.2) } to { transform: rotate(720deg) scale(1) } }
+  .pulse-ring { animation: pulseRing 1.6s infinite; }
+  @keyframes pulseRing { 0% { box-shadow:0 0 0 0 rgba(52,211,153,.6) } 100% { box-shadow:0 0 0 18px rgba(52,211,153,0) } }
+  .win-text { font-size: clamp(5rem, 18vw, 13rem); line-height: 1; }
+  .hidden { display:none !important; }
+</style>
+</head>
+
+<body class="min-h-screen text-zinc-100 antialiased">
+
+<!-- ===================================================== -->
+<!-- 1. 로비 화면                                           -->
+<!-- ===================================================== -->
+<main id="lobby" class="min-h-screen flex items-center justify-center px-4 py-10">
+  <div class="w-full max-w-xl">
+    <div class="text-center mb-8">
+      <div class="text-5xl mb-3">🏋️‍♀️🔥🏋️‍♀️</div>
+      <h1 class="font-display text-4xl sm:text-5xl">의지박약 자매 <span class="text-emerald-400 neon-text">홈트 대결</span></h1>
+      <p class="mt-3 text-zinc-400">혼자 하면 3분 만에 눕는 우리 자매.<br/>같이 하면 지기 싫어서 끝까지 한다! 💪</p>
+    </div>
+
+    <!-- 방장용 카드 -->
+    <section id="host-card" class="glass rounded-3xl p-6 ring-1 ring-zinc-800">
+      <h2 class="text-xl font-black mb-1">대결방 만들기</h2>
+      <p class="text-sm text-zinc-400 mb-4">방을 만들고 초대 링크를 자매에게 보내 주세요.</p>
+      <label class="text-sm text-zinc-400">내 이름</label>
+      <input id="host-name" class="field w-full mt-1 mb-4" maxlength="8" value="언니" />
+      <button id="btn-create" class="btn btn-primary w-full text-lg">🏠 방 만들기</button>
+
+      <div id="invite-box" class="hidden mt-5">
+        <div class="text-sm text-zinc-400 mb-1">초대 링크 (이걸 보내 주세요!)</div>
+        <div class="flex gap-2">
+          <input id="invite-link" class="field flex-1 text-sm" readonly />
+          <button id="btn-copy" class="btn btn-ghost">📋 복사</button>
+        </div>
+        <div class="flex items-center gap-3 mt-4 text-emerald-300">
+          <span class="w-3 h-3 rounded-full bg-emerald-400 pulse-ring"></span>
+          <span id="host-wait-text">상대가 들어오길 기다리는 중...</span>
+        </div>
+        <video id="lobby-preview" class="mirror mt-4 w-full rounded-2xl bg-black aspect-video object-cover" autoplay playsinline muted></video>
+      </div>
+    </section>
+
+    <!-- 게스트용 카드 -->
+    <section id="guest-card" class="hidden glass rounded-3xl p-6 ring-1 ring-emerald-500/40">
+      <h2 class="text-xl font-black mb-1">💌 대결 초대장이 도착했어요!</h2>
+      <p class="text-sm text-zinc-400 mb-4">이름을 확인하고 입장하면 바로 연결돼요. 카메라 권한을 꼭 허용해 주세요.</p>
+      <label class="text-sm text-zinc-400">내 이름</label>
+      <input id="guest-name" class="field w-full mt-1 mb-4" maxlength="8" value="동생" />
+      <button id="btn-join" class="btn btn-primary w-full text-lg">⚔️ 대결 입장하기</button>
+      <div id="guest-wait" class="hidden flex items-center gap-3 mt-4 text-emerald-300">
+        <span class="w-3 h-3 rounded-full bg-emerald-400 pulse-ring"></span>
+        <span>방장에게 연결하는 중...</span>
+      </div>
+    </section>
+
+    <div id="lobby-error" class="hidden mt-4 rounded-2xl bg-rose-500/15 ring-1 ring-rose-500/50 p-4 text-rose-200 text-sm"></div>
+
+    <div class="text-center mt-6">
+      <button id="btn-solo" class="text-xs text-zinc-500 hover:text-zinc-300 underline underline-offset-4">🐞 혼자 테스트하기 (디버그 모드)</button>
+    </div>
+  </div>
+</main>
+
+<!-- ===================================================== -->
+<!-- 2. 메인 아레나 (화면 분할)                              -->
+<!-- ===================================================== -->
+<div id="arena" class="hidden min-h-screen flex flex-col">
+  <!-- 상단 헤더 -->
+  <header class="glass sticky top-0 z-20 border-b border-zinc-800 px-3 sm:px-5 py-3">
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <div class="font-display text-lg sm:text-xl mr-1">의지박약 자매 <span class="text-emerald-400">홈트 대결</span></div>
+      <span id="hdr-round" class="chip">Round 1 / 3</span>
+      <span id="hdr-ex" class="chip text-cyan-300"></span>
+      <span id="hdr-phase" class="chip text-zinc-300">준비 중</span>
+      <div id="hdr-timer" class="font-mono text-2xl sm:text-3xl font-black tabular-nums ml-auto sm:ml-2">--:--</div>
+    </div>
+    <div id="hdr-bet" class="mt-2 rounded-xl px-4 py-2 bg-gradient-to-r from-amber-500/20 via-rose-500/15 to-transparent ring-1 ring-amber-400/40 text-amber-100 font-bold truncate">
+      🎲 오늘의 내기: <span id="hdr-bet-text" class="text-amber-300">아직 안 정했어요</span>
+    </div>
+  </header>
+
+  <!-- 좌(방장) / 우(게스트) -->
+  <div id="panels" class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 p-3"></div>
+
+  <!-- 전신 인식 대기 바 -->
+  <div id="calib-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 glass rounded-2xl ring-1 ring-cyan-400/40 px-5 py-3 flex flex-col sm:flex-row items-center gap-3 w-[calc(100%-32px)] max-w-2xl">
+    <div class="text-sm text-center sm:text-left flex-1">
+      <b class="text-cyan-300">🧍 전신 인식 확인 중</b><br/>
+      <span class="text-zinc-300">두 사람 모두 머리부터 발끝까지 보이면 자동으로 시작해요.</span>
+    </div>
+    <button id="btn-force" class="btn btn-ghost text-sm whitespace-nowrap">⏩ 그냥 시작하기</button>
+  </div>
+</div>
+
+<!-- 디버그 모드 -->
+<button id="btn-debug-toggle" class="hidden fixed bottom-3 right-3 z-50 w-10 h-10 rounded-full bg-zinc-800/80 ring-1 ring-zinc-700 text-lg opacity-60 hover:opacity-100" title="디버그 모드">🐞</button>
+<div id="debug-panel" class="hidden fixed bottom-16 right-3 z-50 glass rounded-2xl ring-1 ring-zinc-700 p-3 w-60 text-sm">
+  <div class="font-bold mb-2">🐞 디버그 모드</div>
+  <div class="grid gap-2">
+    <button id="dbg-host" class="btn btn-ghost py-2 text-sm">+1 Rep (방장)</button>
+    <button id="dbg-guest" class="btn btn-ghost py-2 text-sm">+1 Rep (게스트)</button>
+  </div>
+  <div id="dbg-info" class="text-xs text-zinc-500 mt-2"></div>
+</div>
+
+<!-- ===================================================== -->
+<!-- 3. 방장 설정 모달                                       -->
+<!-- ===================================================== -->
+<div id="setup-modal" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-4 overflow-y-auto">
+  <div class="glass w-full max-w-2xl rounded-3xl ring-1 ring-zinc-700 p-5 sm:p-7 my-auto">
+    <div class="flex items-center justify-between mb-1">
+      <h2 class="font-display text-2xl">⚙️ 대결 설정</h2>
+      <div class="flex gap-1.5" id="setup-dots">
+        <span class="w-8 h-2 rounded-full bg-zinc-700"></span><span class="w-8 h-2 rounded-full bg-zinc-700"></span><span class="w-8 h-2 rounded-full bg-zinc-700"></span>
+      </div>
+    </div>
+    <p id="setup-who" class="text-sm text-zinc-400 mb-5"></p>
+
+    <!-- STEP 1 -->
+    <div data-step="1">
+      <h3 class="font-black text-lg mb-3">1단계 · 라운드와 운동 고르기</h3>
+      <div class="mb-4">
+        <div class="text-sm text-zinc-400 mb-2">총 라운드</div>
+        <div class="flex flex-wrap gap-2" id="opt-rounds"></div>
+      </div>
+      <div class="mb-4">
+        <div class="text-sm text-zinc-400 mb-2">라운드 사이 휴식</div>
+        <div class="flex flex-wrap gap-2" id="opt-rest"></div>
+      </div>
+      <div>
+        <div class="text-sm text-zinc-400 mb-2">라운드별 운동</div>
+        <div class="grid gap-2" id="opt-exercises"></div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div data-step="2" class="hidden">
+      <h3 class="font-black text-lg mb-3">2단계 · 승리 조건 정하기</h3>
+      <div class="grid gap-3">
+        <div class="rounded-2xl bg-zinc-900 ring-1 ring-zinc-800 p-4">
+          <label class="flex items-center gap-3 font-bold"><input id="opt-use-time" type="checkbox" class="w-5 h-5 accent-emerald-400" /> ⏱️ 시간 제한</label>
+          <div class="flex items-center gap-2 mt-3">
+            <select id="opt-min" class="field"></select><span>분</span>
+            <select id="opt-sec" class="field"></select><span>초</span>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-zinc-900 ring-1 ring-zinc-800 p-4">
+          <label class="flex items-center gap-3 font-bold"><input id="opt-use-target" type="checkbox" class="w-5 h-5 accent-emerald-400" /> 🎯 목표 횟수</label>
+          <div class="flex items-center gap-2 mt-3">
+            <input id="opt-target" type="number" min="1" max="300" class="field w-28" /><span>회</span>
+          </div>
+        </div>
+        <div id="rule-text" class="rounded-2xl bg-emerald-500/10 ring-1 ring-emerald-500/40 p-4 text-sm text-emerald-100"></div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div data-step="3" class="hidden">
+      <h3 class="font-black text-lg mb-3">3단계 · 오늘의 내기 💸</h3>
+      <div class="flex gap-2">
+        <input id="opt-bet" class="field flex-1" maxlength="60" placeholder="예) 진 사람이 치킨 쏘기" />
+        <button id="btn-dice" class="btn btn-ghost text-2xl px-4" title="랜덤 내기 추천"><span id="dice-icon" class="inline-block">🎲</span></button>
+      </div>
+      <p class="text-xs text-zinc-500 mt-2">🎲 주사위를 누르면 자매 맞춤 내기를 추천해 줘요.</p>
+      <div class="flex flex-wrap gap-2 mt-4" id="bet-presets"></div>
+    </div>
+
+    <div class="flex items-center justify-between mt-7 gap-2">
+      <button id="btn-prev" class="btn btn-ghost">← 이전</button>
+      <div id="setup-guest-note" class="hidden text-sm text-cyan-300 text-center flex-1">👀 방장이 설정 중이에요. 실시간으로 보여요!</div>
+      <button id="btn-next" class="btn btn-primary">다음 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================== -->
+<!-- 4. 14초 운동 데모 모달                                   -->
+<!-- ===================================================== -->
+<div id="demo-modal" class="hidden fixed inset-0 z-40 bg-black/75 flex items-center justify-center p-4">
+  <div class="glass w-full max-w-lg rounded-3xl ring-1 ring-cyan-400/40 p-6 text-center">
+    <div id="demo-round" class="text-sm text-cyan-300 font-bold">ROUND 1</div>
+    <h2 id="demo-title" class="font-display text-4xl mt-1 neon-text">스쿼트</h2>
+    <div class="my-4 mx-auto w-56 h-60 rounded-2xl bg-zinc-950 ring-1 ring-zinc-800 grid place-items-center">
+      <svg id="demo-svg" viewBox="0 0 200 220" class="w-52 h-56"></svg>
+    </div>
+    <p id="demo-howto" class="text-zinc-300 text-sm mb-3"></p>
+    <p class="text-amber-200 text-sm font-bold bg-amber-500/10 ring-1 ring-amber-400/40 rounded-xl p-3">이 동작을 할 때는 머리부터 발끝까지 화면 전체에 몸이 인식되도록 뒤로 물러나 주세요.</p>
+    <div class="mt-4 h-2 bg-zinc-800 rounded-full overflow-hidden"><div id="demo-bar" class="h-full bg-cyan-400" style="width:100%"></div></div>
+    <div class="mt-2 text-xs text-zinc-400"><span id="demo-left">14</span>초 뒤 전신 인식을 시작해요</div>
+  </div>
+</div>
+
+<!-- 카운트다운 -->
+<div id="countdown" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center pointer-events-none">
+  <div id="countdown-num" class="font-display text-[10rem] sm:text-[14rem] text-emerald-300 neon-text">3</div>
+</div>
+
+<!-- 라운드 결과 / 휴식 -->
+<div id="round-modal" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-4">
+  <div class="glass w-full max-w-md rounded-3xl ring-1 ring-zinc-700 p-7 text-center">
+    <div id="rm-round" class="text-sm text-zinc-400 font-bold">ROUND 1 결과</div>
+    <div id="rm-winner" class="font-display text-4xl mt-2"></div>
+    <div id="rm-score" class="font-mono text-3xl mt-3 font-black"></div>
+    <div id="rm-stars" class="mt-3 text-zinc-300 text-sm"></div>
+    <div class="mt-6 rounded-2xl bg-zinc-900 ring-1 ring-zinc-800 p-4">
+      <div id="rm-next" class="text-sm text-zinc-300"></div>
+      <div id="rm-timer" class="font-mono text-4xl font-black text-cyan-300 mt-1">00:30</div>
+    </div>
+    <button id="btn-skip-rest" class="btn btn-ghost mt-4 text-sm">⏭️ 휴식 건너뛰기</button>
+  </div>
+</div>
+
+<!-- 최종 결과 -->
+<div id="final-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4">
+  <div id="final-bg" class="absolute inset-0"></div>
+  <div class="relative w-full max-w-2xl text-center">
+    <div id="final-big" class="font-display win-text">WIN!</div>
+    <div id="final-sub" class="text-xl sm:text-2xl font-black mt-4"></div>
+    <div id="final-bet" class="mt-6 mx-auto max-w-lg rounded-2xl p-5 text-lg font-bold"></div>
+    <div id="final-table" class="mt-6 mx-auto max-w-md text-sm text-zinc-300 glass rounded-2xl ring-1 ring-zinc-800 p-4"></div>
+    <div class="mt-6 flex justify-center gap-3">
+      <button id="btn-rematch" class="btn btn-primary">🔁 다시 한판!</button>
+    </div>
+    <div id="final-wait" class="mt-4 text-sm text-zinc-400"></div>
+  </div>
+</div>
+
+<!-- 토스트 알림 -->
+<div id="toasts" class="fixed top-3 left-1/2 -translate-x-1/2 z-[60] grid gap-2 w-[calc(100%-32px)] max-w-md"></div>
+
+
+<script type="module">
+/* =====================================================================
+ *  의지박약 자매 홈트 대결
+ *  - 서버 없이 브라우저끼리 연결(WebRTC / PeerJS)
+ *  - 자세 인식(MediaPipe PoseLandmarker)
+ *  - 효과음(Web Audio API), 폭죽(canvas-confetti)
+ *
+ *  게임 진행 규칙은 "방장" 브라우저가 결정하고(심판 역할),
+ *  게스트는 방장이 보내 주는 상태(state)를 그대로 화면에 그립니다.
+ *  각자의 횟수 세기(자세 인식)는 자기 브라우저에서 하고 결과만 주고받습니다.
+ * ===================================================================== */
+
+// ---------------------------------------------------------------------
+// 0. 상수
+// ---------------------------------------------------------------------
+const MP_VER = '0.10.14';
+const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`;
+const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const PEER_PREFIX = 'sisfit-battle-';
+// 기본은 PeerJS 무료 공개 서버를 써요. 직접 띄운 PeerJS 서버를 쓰고 싶으면
+// 이 파일보다 먼저 window.PEER_SERVER = { host, port, path, secure } 를 넣어 주면 돼요.
+const PEER_OPTS = { debug: 1, ...(window.PEER_SERVER || {}) };
+const DEMO_MS = 14000;
+const COUNTDOWN_MS = 4000;          // 3,2,1 (각 1초) + START! (1초)
+const FULL_BODY_LM = [11, 12, 23, 24, 25, 26, 27, 28];
+
+const BETS = [
+  '패자가 승자에게 배달음식 쏘기 🍗',
+  '이번 주 설거지 몰아주기 🍽️',
+  '스타벅스 아메리카노 기프티콘 보내기 ☕',
+  '승자 소원 1가지 무조건 들어주기 🧞',
+  '편의점 아이스크림 셔틀 🍦',
+  '패자가 승자 어깨 10분 주물러주기 💆',
+  '일주일 동안 분리수거 담당 ♻️',
+  '패자가 승자 인스타 스토리에 칭찬 글 올리기 📸',
+  '주말 아침 브런치 차려주기 🥞',
+  '리모컨 선택권 일주일 양보 📺',
+];
+
+// ---------------------------------------------------------------------
+// 1. 9가지 운동 정의 (판정 함수 + 데모 키프레임)
+// ---------------------------------------------------------------------
+//  active(g): "동작을 한 상태"인지 / ready(g): "기본자세로 돌아온 상태"인지
+//  READY → ACTIVE → READY 로 돌아오면 1회로 셉니다.
+//  g 는 아래 makeGeo() 가 만든 계산값(각도, 거리 등)입니다. u = 몸통 길이(어깨~골반).
+const isSideLunge = g => {
+  const bent = Math.min(g.lKnee, g.rKnee), straight = Math.max(g.lKnee, g.rKnee);
+  return bent < 135 && straight > 150 && g.ankleW > 0.95 * g.u;
+};
+const kneesStraight = g => g.lKnee > 158 && g.rKnee > 158;
+
+const EXERCISES = [
+  { id: 'squat', ko: '스쿼트', en: 'Squat',
+    howto: '발을 어깨너비로 벌리고 엉덩이를 뒤로 빼며 앉았다 일어나요. 무릎이 충분히 굽혀져야 1회!',
+    hintA: '좋아요! 이제 일어나요 ⬆️', hintR: '깊게 앉아 주세요 ⬇️',
+    active: g => (g.lKnee + g.rKnee) / 2 < 115 || g.thighRatio < 0.55,
+    ready: g => (g.lKnee + g.rKnee) / 2 > 155 && g.thighRatio > 0.8,
+    frames: [ {}, { ll: [40, -25, .6], rl: [40, -25, .6], la: [70, 95], ra: [70, 95] } ] },
+
+  { id: 'jumpingJack', ko: '점핑 잭', en: 'Jumping Jack',
+    howto: '팔을 머리 위로 올리면서 다리를 벌리고, 다시 팔을 내리면서 다리를 모아요.',
+    hintA: '팔 내리고 다리 모아요!', hintR: '팔 위로! 다리 쫙!',
+    active: g => g.lW.y < g.lS.y && g.rW.y < g.rS.y && g.ankleW > 0.75 * g.u,
+    ready: g => g.lW.y > g.lS.y && g.rW.y > g.rS.y && g.ankleW < 0.6 * g.u,
+    frames: [ {}, { la: [165, 175], ra: [165, 175], ll: [20, 20], rl: [20, 20] } ] },
+
+  { id: 'wideSixReach', ko: '와이드 식스 리치', en: 'Wide Six Reach',
+    howto: '다리를 넓게 벌리고 앉으면서 한 손을 반대쪽 발끝(바닥)까지 쭉 뻗어요. 양쪽 번갈아 각각 1회!',
+    hintA: '일어나서 손을 올려요 ⬆️', hintR: '손끝을 바닥 쪽으로 쭉!',
+    active: g => Math.max(g.lW.y, g.rW.y) > (g.lK.y + g.rK.y) / 2 - 0.15 * g.u,
+    ready: g => Math.max(g.lW.y, g.rW.y) < g.midH.y + 0.35 * g.u,
+    frames: [
+      { ll: [22, 22], rl: [22, 22], la: [40, 30], ra: [40, 30] },
+      { ll: [40, 5, .75], rl: [40, 5, .75], tilt: -25, ts: .6, la: [10, 5], ra: [150, 165] },
+      { ll: [22, 22], rl: [22, 22], la: [40, 30], ra: [40, 30] },
+      { ll: [40, 5, .75], rl: [40, 5, .75], tilt: 25, ts: .6, ra: [10, 5], la: [150, 165] } ] },
+
+  { id: 'sideKneeKick', ko: '사이드 니킥', en: 'Side Knee Kick',
+    howto: '양손을 머리 뒤에 두고, 무릎을 옆으로 들어 올려 팔꿈치 쪽으로 차올려요. 양쪽 번갈아 각각 1회!',
+    hintA: '다리 내려요!', hintR: '무릎을 옆으로 높이!',
+    active: g => Math.min(g.lHip, g.rHip) < 125,
+    ready: g => g.lHip > 155 && g.rHip > 155,
+    frames: [
+      { la: [110, 215], ra: [110, 215] },
+      { la: [95, 200], ra: [110, 215], tilt: -14, ll: [85, 10, .95] },
+      { la: [110, 215], ra: [110, 215] },
+      { ra: [95, 200], la: [110, 215], tilt: 14, rl: [85, 10, .95] } ] },
+
+  { id: 'bendingLateralJack', ko: '밴딩 레터럴 잭', en: 'Bending Lateral Jack',
+    howto: '옆으로 한 발 벌리면서 양팔을 머리 위로 올리고 상체를 옆으로 기울여요. 양쪽 번갈아 각각 1회!',
+    hintA: '몸을 똑바로 세워요!', hintR: '상체를 옆으로 쭉 기울여요!',
+    active: g => Math.abs(g.tilt) > 15,
+    ready: g => Math.abs(g.tilt) < 7,
+    frames: [
+      {},
+      { ll: [22, 22], rl: [22, 22], tilt: -22, la: [140, 150], ra: [200, 210] },
+      {},
+      { ll: [22, 22], rl: [22, 22], tilt: 22, ra: [140, 150], la: [200, 210] } ] },
+
+  { id: 'springSidePunch', ko: '스프링 사이드 펀치', en: 'Spring Side Punch',
+    howto: '가드 자세로 통통 뛰면서 한쪽 팔을 옆으로 쭉 뻗어 펀치! 다시 가드로 돌아와요. 양쪽 번갈아 각각 1회!',
+    hintA: '주먹을 가드로!', hintR: '옆으로 쭉 펀치! 👊',
+    active: g => (g.lElb > 145 && Math.abs(g.lW.x - g.lS.x) > 0.65 * g.u && Math.abs(g.lW.y - g.lS.y) < 0.45 * g.u)
+              || (g.rElb > 145 && Math.abs(g.rW.x - g.rS.x) > 0.65 * g.u && Math.abs(g.rW.y - g.rS.y) < 0.45 * g.u),
+    ready: g => Math.abs(g.lW.x - g.midS.x) < 0.75 * g.u && Math.abs(g.rW.x - g.midS.x) < 0.75 * g.u,
+    frames: [
+      { la: [15, 178], ra: [15, 178], ll: [8, -4, .9], rl: [8, -4, .9] },
+      { la: [88, 90], ra: [15, 178], ll: [8, -4, .9], rl: [8, -4, .9], tilt: 6 },
+      { la: [15, 178], ra: [15, 178], ll: [8, -4, .9], rl: [8, -4, .9] },
+      { ra: [88, 90], la: [15, 178], ll: [8, -4, .9], rl: [8, -4, .9], tilt: -6 } ] },
+
+  { id: 'twoHandKneeTouch', ko: '투핸드 니터치', en: 'Two-Hand Knee Touch',
+    howto: '양팔을 머리 위로 뻗었다가, 무릎을 들어 올리며 두 손으로 무릎을 터치해요. 양쪽 번갈아 각각 1회!',
+    hintA: '양팔을 다시 위로!', hintR: '무릎 들고 두 손 터치!',
+    active: g => Math.min(g.lHip, g.rHip) < 140 && g.lW.y > g.midS.y + 0.4 * g.u && g.rW.y > g.midS.y + 0.4 * g.u,
+    ready: g => g.lW.y < g.midS.y && g.rW.y < g.midS.y,
+    frames: [
+      { la: [165, 175], ra: [165, 175] },
+      { ll: [70, -5, .9], tilt: -12, la: [35, 10], ra: [-30, -15] },
+      { la: [165, 175], ra: [165, 175] },
+      { rl: [70, -5, .9], tilt: 12, ra: [35, 10], la: [-30, -15] } ] },
+
+  { id: 'sideLunge', ko: '사이드 런지', en: 'Side Lunge',
+    howto: '옆으로 크게 한 발 벌려 그쪽 무릎을 굽히고, 반대쪽 다리는 쭉 펴요. 양쪽 번갈아 각각 1회!',
+    hintA: '가운데로 돌아와 일어나요!', hintR: '옆으로 크게 앉아요!',
+    active: isSideLunge,
+    ready: kneesStraight,
+    frames: [
+      {},
+      { hx: -22, ll: [60, -8, .85], rl: [45, 45], la: [15, -40], ra: [15, -40] },
+      {},
+      { hx: 22, rl: [60, -8, .85], ll: [45, 45], ra: [15, -40], la: [15, -40] } ] },
+
+  { id: 'twoArmSideLunge', ko: '투 암 사이드 런지', en: 'Two-Arm Side Lunge',
+    howto: '사이드 런지를 하면서 양팔을 양옆으로 쭉 펼쳐요. 팔이 아래로 처지면 안 돼요! 양쪽 번갈아 각각 1회!',
+    hintA: '가운데로 돌아와 일어나요!', hintR: '옆으로 앉으며 양팔 쫙!',
+    active: g => isSideLunge(g) && g.lW.y < g.midH.y && g.rW.y < g.midH.y,
+    ready: kneesStraight,
+    frames: [
+      {},
+      { hx: -14, ll: [60, -8, .85], rl: [45, 45], la: [90, 90], ra: [90, 90] },
+      {},
+      { hx: 14, rl: [60, -8, .85], ll: [45, 45], la: [90, 90], ra: [90, 90] } ] },
+];
+const EX = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
+
+// ---------------------------------------------------------------------
+// 2. 앱 상태
+// ---------------------------------------------------------------------
+const app = {
+  role: null,            // 'host' | 'guest'
+  solo: false,           // 혼자 테스트 모드
+  peer: null, conn: null, call: null,
+  localStream: null,
+  landmarker: null, poseLoading: false, poseError: false,
+  localLm: null, remoteLm: null,
+  aspect: 4 / 3,
+  localReps: 0,
+  myReady: false, readySince: 0, bodyCheck: null,
+  phaseEndAt: 0,         // performance.now() 기준 현재 단계 끝나는 시각 (0 = 타이머 없음)
+  playStartAt: 0,
+  seenSeq: -1,
+  oppLead: false,
+  lastCountLabel: null,
+  demoStart: 0,
+  lastLmSend: 0,
+  setupBuiltFor: null,
+};
+
+// 방장이 관리하는 게임 상태 (게스트에게 통째로 전송됨)
+let G = {
+  phase: 'lobby',        // lobby | setup | demo | calibrate | countdown | play | roundEnd | final
+  seq: 0,                // 단계가 바뀔 때마다 +1
+  setupStep: 1,
+  names: { host: '언니', guest: '동생' },
+  config: {
+    rounds: 3, rest: 30,
+    exercises: ['squat', 'jumpingJack', 'sideLunge', 'sideKneeKick', 'springSidePunch'],
+    useTime: true, timeLimit: 60,
+    useTarget: true, target: 20,
+    bet: '',
+  },
+  round: 0,
+  reps: { host: 0, guest: 0 },
+  ready: { host: false, guest: false },
+  roundWins: { host: 0, guest: 0 },
+  results: [],           // [{ex, winner, reps:{host,guest}}]
+  lastWinner: null,
+  finalWinner: null,
+};
+
+const $ = id => document.getElementById(id);
+const other = r => (r === 'host' ? 'guest' : 'host');
+const isHost = () => app.role === 'host';
+const curEx = () => EX[G.config.exercises[G.round]] || EXERCISES[0];
+
+// ---------------------------------------------------------------------
+// 3. Web Audio 효과음 (MP3 없이 직접 합성)
+// ---------------------------------------------------------------------
+const Sound = {
+  ctx: null,
+  unlock() {
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (e) { /* 소리 없이 진행 */ }
+  },
+  tone(freq, dur, { type = 'sine', vol = 0.2, when = 0, slideTo = null } = {}) {
+    const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime + when;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  },
+  beep()  { this.tone(660, 0.18, { type: 'square', vol: 0.1 }); },
+  go()    { this.tone(1320, 0.5, { type: 'square', vol: 0.12 }); this.tone(990, 0.5, { type: 'triangle', vol: 0.12 }); },
+  chime() { this.tone(1046.5, 0.14, { vol: 0.22 }); this.tone(1568, 0.28, { vol: 0.18, when: 0.07 }); },
+  alert() { this.tone(520, 0.16, { type: 'sawtooth', vol: 0.07, slideTo: 340 }); this.tone(520, 0.16, { type: 'sawtooth', vol: 0.07, slideTo: 340, when: 0.2 }); },
+  roundWin() { [784, 988, 1175].forEach((f, i) => this.tone(f, 0.22, { type: 'triangle', vol: 0.18, when: i * 0.11 })); },
+  roundLose() { [440, 392].forEach((f, i) => this.tone(f, 0.3, { type: 'triangle', vol: 0.12, when: i * 0.2 })); },
+  fanfare() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.22, { type: 'triangle', vol: 0.2, when: i * 0.14 }));
+    [1046.5, 1318.5, 1568].forEach(f => this.tone(f, 1.1, { type: 'triangle', vol: 0.13, when: 0.62 }));
+    [783.99, 1046.5].forEach((f, i) => this.tone(f, 0.15, { type: 'square', vol: 0.06, when: 1.0 + i * 0.12 }));
+  },
+  lose() { [392, 370, 349.2, 329.6].forEach((f, i) => this.tone(f, 0.42, { type: 'sawtooth', vol: 0.06, when: i * 0.32 })); },
+};
+// 브라우저 정책상 소리는 사용자가 한 번 클릭한 뒤에만 낼 수 있어요.
+window.addEventListener('pointerdown', () => Sound.unlock());
+window.addEventListener('keydown', () => Sound.unlock());
+
+// ---------------------------------------------------------------------
+// 4. 공통 UI 도우미
+// ---------------------------------------------------------------------
+function toast(msg, kind = 'info', ms = 3800) {
+  const el = document.createElement('div');
+  const color = kind === 'error' ? 'ring-rose-500/60 text-rose-100' : kind === 'ok' ? 'ring-emerald-500/60 text-emerald-100' : 'ring-zinc-600 text-zinc-100';
+  el.className = `glass rounded-xl ring-1 px-4 py-3 text-sm font-bold shadow-xl ${color}`;
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), ms);
+}
+function lobbyError(msg) { const e = $('lobby-error'); e.innerHTML = msg; e.classList.remove('hidden'); }
+function show(el, on) { (typeof el === 'string' ? $(el) : el).classList.toggle('hidden', !on); }
+function setText(el, txt) { if (el && el.textContent !== String(txt)) el.textContent = txt; }
+function fmt(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+function remain() { return app.phaseEndAt ? Math.max(0, app.phaseEndAt - performance.now()) : 0; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// 좌(방장)·우(게스트) 패널 만들기
+function buildPanels() {
+  const tpl = side => `
+  <section id="panel-${side}" class="relative flex flex-col rounded-3xl bg-zinc-900/80 ring-1 ring-zinc-800 overflow-hidden transition">
+    <div class="flex items-center justify-between px-4 py-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="chip ${side === 'host' ? 'text-emerald-300' : 'text-cyan-300'}">${side === 'host' ? '👑 방장' : '🙋 게스트'}</span>
+        <b data-f="name" class="truncate text-lg"></b>
+        <span data-f="me" class="hidden text-xs text-zinc-400">(나)</span>
+      </div>
+      <div data-f="stars" class="text-amber-300 text-lg tracking-wider"></div>
+    </div>
+    <div class="stage relative bg-black">
+      <div class="mirror absolute inset-0">
+        <video data-f="video" class="absolute inset-0 w-full h-full object-contain" autoplay playsinline muted></video>
+        <canvas data-f="canvas" class="absolute inset-0 w-full h-full"></canvas>
+      </div>
+      <div data-f="placeholder" class="absolute inset-0 grid place-items-center text-zinc-500 text-center px-6">카메라 연결 중...</div>
+      <div data-f="status" class="hidden absolute top-3 left-3 chip text-xs"></div>
+      <div data-f="calib" class="hidden absolute inset-x-3 bottom-3 glass rounded-2xl p-3 text-sm"></div>
+      <div data-f="lead" class="hidden absolute top-3 right-3 chip text-xs bg-rose-500/90 text-white border-rose-400">역전당했어요! 🔥</div>
+      <div data-f="flash" class="absolute inset-0 pointer-events-none ring-[10px] ring-inset ring-rose-500 opacity-0"></div>
+      <div data-f="popwrap" class="absolute left-1/2 top-1/3 pointer-events-none"></div>
+      <div data-f="dim" class="hidden absolute inset-0 bg-black/60 grid place-items-center">
+        <div data-f="dimtext" class="font-display text-5xl"></div>
+      </div>
+    </div>
+    <div class="px-4 py-3">
+      <div class="flex items-end justify-between gap-3">
+        <div class="flex items-baseline gap-2">
+          <span data-f="reps" class="font-display text-6xl tabular-nums leading-none">0</span>
+          <span data-f="target" class="text-zinc-400 font-bold"></span>
+        </div>
+        <div data-f="hint" class="text-sm text-right text-zinc-300 font-bold"></div>
+      </div>
+      <div class="h-3 bg-zinc-800 rounded-full mt-3 overflow-hidden">
+        <div data-f="bar" class="h-full rounded-full transition-all duration-300 ${side === 'host' ? 'bg-emerald-400' : 'bg-cyan-400'}" style="width:0%"></div>
+      </div>
+    </div>
+  </section>`;
+  $('panels').innerHTML = tpl('host') + tpl('guest');
+}
+const P = (side, f) => document.querySelector(`#panel-${side} [data-f="${f}"]`);
+
+// ---------------------------------------------------------------------
+// 5. 카메라
+// ---------------------------------------------------------------------
+async function startCamera() {
+  if (app.localStream) return app.localStream;
+  if (!window.isSecureContext) throw Object.assign(new Error('insecure'), { name: 'InsecureContext' });
+  if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('nomedia'), { name: 'NotSupportedError' });
+  app.localStream = await navigator.mediaDevices.getUserMedia({
+    video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false,
+  });
+  return app.localStream;
+}
+function cameraErrorText(e) {
+  switch (e?.name) {
+    case 'NotAllowedError': case 'PermissionDeniedError':
+      return '📷 카메라 권한이 거부됐어요.<br/>주소창 왼쪽의 🔒(자물쇠) 아이콘 → 카메라 <b>허용</b>으로 바꾼 뒤 새로고침해 주세요.';
+    case 'NotFoundError': case 'DevicesNotFoundError':
+      return '📷 카메라를 찾을 수 없어요. 웹캠이 연결되어 있는지 확인해 주세요.';
+    case 'NotReadableError': case 'TrackStartError':
+      return '📷 다른 프로그램(줌, 카톡 영상통화 등)이 카메라를 쓰고 있어요. 끄고 다시 시도해 주세요.';
+    case 'InsecureContext':
+      return '🔒 카메라는 <b>https://</b> 주소나 localhost에서만 켜져요. GitHub Pages 같은 https 주소로 열어 주세요.';
+    default:
+      return '📷 카메라를 켜지 못했어요: ' + esc(e?.message || e);
+  }
+}
+function attachLocalVideo() {
+  const side = app.role;
+  const v = P(side, 'video');
+  if (!v || !app.localStream) return;
+  v.srcObject = app.localStream;
+  v.onloadedmetadata = () => { app.aspect = v.videoWidth / v.videoHeight || 4 / 3; v.play().catch(() => {}); };
+  show(P(side, 'placeholder'), false);
+}
+function attachRemoteVideo(stream) {
+  const side = other(app.role);
+  const v = P(side, 'video');
+  if (!v) { app._pendingRemote = stream; return; }
+  v.srcObject = stream;
+  v.play().catch(() => {});
+  show(P(side, 'placeholder'), false);
+}
+
+// ---------------------------------------------------------------------
+// 6. WebRTC (PeerJS)
+// ---------------------------------------------------------------------
+function randomRoomId() {
+  const c = 'abcdefghjkmnpqrstuvwxyz23456789';
+  return Array.from({ length: 6 }, () => c[Math.floor(Math.random() * c.length)]).join('');
+}
+
+async function createRoom() {
+  Sound.unlock();
+  $('lobby-error').classList.add('hidden');
+  if (typeof Peer === 'undefined') return lobbyError('PeerJS를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
+  $('btn-create').disabled = true;
+  try { await startCamera(); }
+  catch (e) { $('btn-create').disabled = false; return lobbyError(cameraErrorText(e)); }
+
+  app.role = 'host';
+  G.names.host = ($('host-name').value.trim() || '언니').slice(0, 8);
+  $('lobby-preview').srcObject = app.localStream;
+  initPose();
+  openHostPeer(randomRoomId());
+}
+
+function openHostPeer(roomId) {
+  const peer = new Peer(PEER_PREFIX + roomId, PEER_OPTS);
+  app.peer = peer;
+  peer.on('open', () => {
+    const url = `${location.origin}${location.pathname}?room=${roomId}`;
+    $('invite-link').value = url;
+    show('invite-box', true);
+    $('btn-create').classList.add('hidden');
+    $('host-name').disabled = true;
+  });
+  peer.on('connection', conn => {
+    if (app.conn && app.conn.open) { conn.on('open', () => { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); }); return; }
+    setupConn(conn);
+  });
+  peer.on('call', call => {
+    app.call = call;
+    call.answer(app.localStream);
+    call.on('stream', s => attachRemoteVideo(s));
+  });
+  peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+  peer.on('error', err => {
+    console.warn('[peer]', err);
+    if (err.type === 'unavailable-id') { peer.destroy(); openHostPeer(randomRoomId()); return; }
+    if (G.phase === 'lobby') {
+      $('btn-create').disabled = false;
+      lobbyError('🌐 연결 서버에 접속하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. (' + esc(err.type) + ')');
+    } else toast('연결 오류: ' + err.type, 'error');
+  });
+}
+
+async function joinRoom(roomId) {
+  Sound.unlock();
+  $('lobby-error').classList.add('hidden');
+  if (typeof Peer === 'undefined') return lobbyError('PeerJS를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
+  $('btn-join').disabled = true;
+  try { await startCamera(); }
+  catch (e) { $('btn-join').disabled = false; return lobbyError(cameraErrorText(e)); }
+
+  app.role = 'guest';
+  app.myName = ($('guest-name').value.trim() || '동생').slice(0, 8);
+  show('guest-wait', true);
+  initPose();
+
+  const peer = new Peer(PEER_OPTS);
+  app.peer = peer;
+  const hostId = PEER_PREFIX + roomId;
+
+  // 15초 안에 연결이 안 되면 실패 처리
+  app.joinTimer = setTimeout(() => {
+    if (app.conn && app.conn.open) return;
+    lobbyError('⏰ 방에 연결하지 못했어요. 방장이 방을 열어 두었는지, 링크가 맞는지 확인해 주세요.');
+    show('guest-wait', false); $('btn-join').disabled = false;
+    try { peer.destroy(); } catch (e) {}
+  }, 15000);
+
+  peer.on('open', () => {
+    const conn = peer.connect(hostId, { reliable: true });
+    setupConn(conn);
+    const call = peer.call(hostId, app.localStream);
+    app.call = call;
+    call.on('stream', s => attachRemoteVideo(s));
+  });
+  peer.on('error', err => {
+    console.warn('[peer]', err);
+    if (err.type === 'peer-unavailable') {
+      clearTimeout(app.joinTimer);
+      lobbyError('🚪 방을 찾을 수 없어요. 방장이 아직 방을 안 만들었거나, 창을 닫았을 수 있어요.');
+      show('guest-wait', false); $('btn-join').disabled = false;
+      try { peer.destroy(); } catch (e) {}
+    } else if (G.phase === 'lobby') {
+      lobbyError('🌐 연결 오류가 났어요 (' + esc(err.type) + '). 잠시 후 다시 시도해 주세요.');
+      show('guest-wait', false); $('btn-join').disabled = false;
+    } else toast('연결 오류: ' + err.type, 'error');
+  });
+}
+
+function setupConn(conn) {
+  conn.on('open', () => {
+    app.conn = conn;
+    clearTimeout(app.joinTimer);
+    if (isHost()) {
+      G.phase = 'setup'; G.setupStep = 1; G.seq++;
+      enterArena();
+      sync();
+      toast('자매가 입장했어요! 대결 설정을 시작해요 🎉', 'ok');
+    } else {
+      conn.send({ t: 'hello', name: app.myName });
+      enterArena();
+    }
+  });
+  conn.on('data', onData);
+  conn.on('close', () => {
+    toast('상대방과 연결이 끊겼어요 😢 새로고침해서 다시 연결해 주세요.', 'error', 8000);
+    app.conn = null;
+  });
+  conn.on('error', e => console.warn('[conn]', e));
+}
+
+function send(msg) { if (app.conn && app.conn.open) { try { app.conn.send(msg); } catch (e) {} } }
+
+// 메시지 받기
+function onData(d) {
+  if (!d || typeof d !== 'object') return;
+  switch (d.t) {
+    // ---- 방장 → 게스트
+    case 'state': {
+      if (isHost()) return;
+      G = d.s;
+      app.phaseEndAt = d.remain >= 0 ? performance.now() + d.remain : 0;
+      if (G.phase === 'play' && G.reps.guest > app.localReps) app.localReps = G.reps.guest; // 디버그 +1 반영
+      render();
+      break;
+    }
+    case 'full':
+      lobbyError('이 방에는 이미 두 명이 있어요 🙅‍♀️');
+      break;
+    // ---- 게스트 → 방장
+    case 'hello':
+      if (!isHost()) return;
+      G.names.guest = String(d.name || '동생').slice(0, 8);
+      sync();
+      break;
+    case 'rep':
+      if (!isHost() || G.phase !== 'play') return;
+      G.reps.guest = Math.max(G.reps.guest, Number(d.n) || 0);
+      if (!checkTarget()) sync();
+      break;
+    case 'ready':
+      if (!isHost()) return;
+      G.ready.guest = !!d.v;
+      sync();
+      break;
+    case 'force':
+      if (isHost() && G.phase === 'calibrate') startCountdown();
+      break;
+    // ---- 양쪽: 상대 관절 좌표 (상대 화면에 뼈대 그리기용)
+    case 'lm':
+      app.remoteLm = d.d ? unpackLm(d.d) : null;
+      break;
+  }
+}
+const packLm = lm => lm.flatMap(p => [+p.x.toFixed(3), +p.y.toFixed(3), +(p.visibility ?? 1).toFixed(2)]);
+function unpackLm(a) { const r = []; for (let i = 0; i < a.length; i += 3) r.push({ x: a[i], y: a[i + 1], visibility: a[i + 2] }); return r; }
+
+// ---------------------------------------------------------------------
+// 7. 게임 진행 (방장 = 심판)
+// ---------------------------------------------------------------------
+function broadcastState() {
+  send({ t: 'state', s: G, remain: app.phaseEndAt ? Math.max(0, app.phaseEndAt - performance.now()) : -1 });
+}
+function sync() { if (isHost()) broadcastState(); render(); }
+
+function setPhase(phase, durMs = 0) {
+  G.phase = phase;
+  G.seq++;
+  app.phaseEndAt = durMs ? performance.now() + durMs : 0;
+  sync();
+}
+
+function startGame() {
+  G.round = 0;
+  G.roundWins = { host: 0, guest: 0 };
+  G.results = [];
+  G.finalWinner = null;
+  startRound();
+}
+function startRound() {
+  G.reps = { host: 0, guest: 0 };
+  G.lastWinner = null;
+  G.ready = { host: false, guest: app.solo };
+  setPhase('demo', DEMO_MS);
+}
+function startCountdown() { setPhase('countdown', COUNTDOWN_MS); }
+function startPlay() {
+  G.reps = { host: 0, guest: 0 };
+  setPhase('play', G.config.useTime ? G.config.timeLimit * 1000 : 0);
+}
+
+// 목표 횟수에 먼저 도달했는지 확인 (도달했으면 라운드 종료 후 true)
+function checkTarget() {
+  if (G.phase !== 'play' || !G.config.useTarget) return false;
+  const t = G.config.target;
+  const h = G.reps.host >= t, g = G.reps.guest >= t;
+  if (!h && !g) return false;
+  // 같은 순간 둘 다 도달하면 더 많이 한 사람, 같으면 무승부
+  let w = h && g ? (G.reps.host === G.reps.guest ? 'tie' : G.reps.host > G.reps.guest ? 'host' : 'guest') : h ? 'host' : 'guest';
+  endRound(w);
+  return true;
+}
+// 시간이 다 됐을 때: 더 많이 한 사람 승 (같으면 무승부)
+function endByTime() {
+  const { host, guest } = G.reps;
+  endRound(host === guest ? 'tie' : host > guest ? 'host' : 'guest');
+}
+function endRound(winner) {
+  G.results.push({ ex: G.config.exercises[G.round], winner, reps: { ...G.reps } });
+  if (winner !== 'tie') G.roundWins[winner]++;
+  G.lastWinner = winner;
+  const last = G.round + 1 >= G.config.rounds;
+  setPhase('roundEnd', last ? 5000 : G.config.rest * 1000);
+}
+function nextRound() {
+  if (G.round + 1 >= G.config.rounds) return finishGame();
+  G.round++;
+  startRound();
+}
+function finishGame() {
+  const w = G.roundWins, tot = { host: 0, guest: 0 };
+  G.results.forEach(r => { tot.host += r.reps.host; tot.guest += r.reps.guest; });
+  let fw;
+  if (w.host !== w.guest) fw = w.host > w.guest ? 'host' : 'guest';
+  else if (tot.host !== tot.guest) fw = tot.host > tot.guest ? 'host' : 'guest';  // 라운드 승수가 같으면 총 횟수로
+  else fw = 'tie';
+  G.finalWinner = fw;
+  setPhase('final', 0);
+}
+
+// 방장 쪽 심판 루프
+let lastSyncAt = 0;
+setInterval(() => {
+  if (!isHost() || G.phase === 'lobby') return;
+  const now = performance.now();
+  const timeUp = app.phaseEndAt && now >= app.phaseEndAt;
+  switch (G.phase) {
+    case 'demo':      if (timeUp) { G.ready.host = app.myReady = false; app.readySince = 0; setPhase('calibrate'); } break;
+    case 'calibrate': if (G.ready.host && G.ready.guest) startCountdown(); break;
+    case 'countdown': if (timeUp) startPlay(); break;
+    case 'play':      if (G.config.useTime && timeUp) endByTime(); break;
+    case 'roundEnd':  if (timeUp) nextRound(); break;
+  }
+  if (now - lastSyncAt > 1000) { lastSyncAt = now; broadcastState(); }
+}, 100);
+
+// 내 운동 1회 성공!
+function localRep() {
+  if (G.phase !== 'play') return;
+  app.localReps++;
+  Sound.chime();
+  popRep(app.role);
+  if (isHost()) {
+    G.reps.host = app.localReps;
+    if (!checkTarget()) sync();
+  } else {
+    send({ t: 'rep', n: app.localReps });
+    render();
+  }
+}
+function popRep(side) {
+  const w = P(side, 'popwrap'); if (!w) return;
+  const el = document.createElement('div');
+  el.className = 'rep-pop absolute font-display text-6xl text-emerald-300 neon-text';
+  el.style.left = '0'; el.textContent = '+1';
+  w.appendChild(el); setTimeout(() => el.remove(), 650);
+}
+function setMyReady(v) {
+  if (app.myReady === v) return;
+  app.myReady = v;
+  if (isHost()) { G.ready.host = v; sync(); } else send({ t: 'ready', v });
+}
+
+// ---------------------------------------------------------------------
+// 8. MediaPipe 자세 인식
+// ---------------------------------------------------------------------
+async function initPose() {
+  if (app.landmarker || app.poseLoading) return;
+  app.poseLoading = true;
+  try {
+    const { PoseLandmarker, FilesetResolver } = await import(`${MP_URL}/vision_bundle.mjs`);
+    const fileset = await FilesetResolver.forVisionTasks(`${MP_URL}/wasm`);
+    const make = delegate => PoseLandmarker.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: MP_MODEL, delegate },
+      runningMode: 'VIDEO', numPoses: 1,
+      minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+    });
+    try { app.landmarker = await make('GPU'); }
+    catch (e) { console.warn('GPU 실패 → CPU로 전환', e); app.landmarker = await make('CPU'); }
+  } catch (e) {
+    console.error(e);
+    app.poseError = true;
+    toast('자세 인식 AI를 불러오지 못했어요. 인터넷 연결을 확인하거나 🐞 디버그 모드로 테스트해 주세요.', 'error', 7000);
+  } finally { app.poseLoading = false; }
+}
+
+// 관절 좌표로 각도·거리 계산 (x는 화면 비율을 곱해 실제 비율로 맞춤)
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+function angle(a, b, c) {
+  const v1 = { x: a.x - b.x, y: a.y - b.y }, v2 = { x: c.x - b.x, y: c.y - b.y };
+  const cos = (v1.x * v2.x + v1.y * v2.y) / ((Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y)) || 1);
+  return Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI;
+}
+function makeGeo(lm) {
+  const AR = app.aspect || 4 / 3;
+  const p = i => ({ x: lm[i].x * AR, y: lm[i].y });
+  const g = { lS: p(11), rS: p(12), lE: p(13), rE: p(14), lW: p(15), rW: p(16), lH: p(23), rH: p(24), lK: p(25), rK: p(26), lA: p(27), rA: p(28) };
+  g.midS = mid(g.lS, g.rS); g.midH = mid(g.lH, g.rH);
+  g.u = dist(g.midS, g.midH) || 0.2;                       // 몸통 길이 = 기준 단위
+  g.lKnee = angle(g.lH, g.lK, g.lA); g.rKnee = angle(g.rH, g.rK, g.rA);
+  g.lHip = angle(g.lS, g.lH, g.lK);  g.rHip = angle(g.rS, g.rH, g.rK);
+  g.lElb = angle(g.lS, g.lE, g.lW);  g.rElb = angle(g.rS, g.rE, g.rW);
+  g.ankleW = dist(g.lA, g.rA);
+  // 허벅지 세로 길이 ÷ 정강이 세로 길이 (서 있으면 약 1, 깊게 앉으면 0.5 아래)
+  g.thighRatio = ((g.lK.y - g.lH.y) + (g.rK.y - g.rH.y)) / (((g.lA.y - g.lK.y) + (g.rA.y - g.rK.y)) || 1e-6);
+  g.tilt = Math.atan2(g.midS.x - g.midH.x, g.midH.y - g.midS.y) * 180 / Math.PI;  // 상체 옆 기울기
+  return g;
+}
+function bodyCheck(lm) {
+  const ok = i => lm && lm[i] && (lm[i].visibility ?? 1) > 0.5 && lm[i].x > 0 && lm[i].x < 1 && lm[i].y > 0 && lm[i].y < 1;
+  const c = { 어깨: ok(11) && ok(12), 골반: ok(23) && ok(24), 무릎: ok(25) && ok(26), 발목: ok(27) && ok(28) };
+  c.all = c.어깨 && c.골반 && c.무릎 && c.발목;
+  return c;
+}
+
+// READY → ACTIVE → READY 상태 기계 (2프레임 연속일 때만 바뀌어서 떨림 방지)
+const counter = {
+  state: 'READY', a: 0, r: 0,
+  reset() { this.state = 'READY'; this.a = 0; this.r = 0; },
+  update(lm, ex) {
+    const core = [11, 12, 23, 24, 25, 26];
+    if (!lm || core.some(i => (lm[i].visibility ?? 1) < 0.3)) return false;
+    const g = makeGeo(lm);
+    if (this.state === 'READY') {
+      this.a = ex.active(g) ? this.a + 1 : 0;
+      if (this.a >= 2) { this.state = 'ACTIVE'; this.r = 0; }
+    } else {
+      this.r = ex.ready(g) ? this.r + 1 : 0;
+      if (this.r >= 2) { this.state = 'READY'; this.a = 0; return true; }
+    }
+    return false;
+  },
+};
+
+function onLocalPose(lm) {
+  const now = performance.now();
+  // 상대에게 내 뼈대 좌표 보내기 (초당 약 12번)
+  if (now - app.lastLmSend > 80) { app.lastLmSend = now; send({ t: 'lm', d: lm ? packLm(lm) : null }); }
+
+  if (G.phase === 'calibrate') {
+    app.bodyCheck = bodyCheck(lm);
+    if (app.bodyCheck.all) {
+      if (!app.readySince) app.readySince = now;
+      if (now - app.readySince > 1000) setMyReady(true);   // 1초 동안 전신이 보이면 준비 완료
+    } else app.readySince = 0;
+  }
+  if (G.phase === 'play' && counter.update(lm, curEx())) localRep();
+}
+
+// 뼈대 그리기
+const CONNECTIONS = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 29], [28, 30], [29, 31], [30, 32], [27, 31], [28, 32], [15, 19], [16, 20]];
+const DOTS = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+function drawPose(canvas, video, lm, color) {
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const cw = canvas.clientWidth, ch = canvas.clientHeight;
+  const W = Math.round(cw * dpr), H = Math.round(ch * dpr);
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+  if (!lm || !video || !video.videoWidth) return;
+  // object-contain 과 똑같이 맞추기
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const s = Math.min(cw / vw, ch / vh), dw = vw * s, dh = vh * s, ox = (cw - dw) / 2, oy = (ch - dh) / 2;
+  const pt = i => [ox + lm[i].x * dw, oy + lm[i].y * dh];
+  const vis = i => (lm[i]?.visibility ?? 1) > 0.4;
+  ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 14;
+  ctx.beginPath();
+  for (const [a, b] of CONNECTIONS) {
+    if (!lm[a] || !lm[b] || !vis(a) || !vis(b)) continue;
+    const [x1, y1] = pt(a), [x2, y2] = pt(b);
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.shadowBlur = 8;
+  for (const i of DOTS) { if (!lm[i] || !vis(i)) continue; const [x, y] = pt(i); ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill(); }
+}
+
+// 메인 프레임 루프
+let lastVideoTime = -1;
+function frameLoop() {
+  requestAnimationFrame(frameLoop);
+  if (!app.role) return;
+  const me = app.role, op = other(me);
+  const lv = P(me, 'video'), rv = P(op, 'video');
+  if (app.landmarker && lv && lv.readyState >= 2 && lv.currentTime !== lastVideoTime) {
+    lastVideoTime = lv.currentTime;
+    try {
+      const res = app.landmarker.detectForVideo(lv, performance.now());
+      app.localLm = res.landmarks?.[0] || null;
+    } catch (e) { app.localLm = null; }
+    onLocalPose(app.localLm);
+  } else if (!app.landmarker && G.phase === 'calibrate') {
+    app.bodyCheck = null;
+  }
+  drawPose(P(me, 'canvas'), lv, app.localLm, me === 'host' ? '#34d399' : '#22d3ee');
+  drawPose(P(op, 'canvas'), rv, app.remoteLm, op === 'host' ? '#34d399' : '#22d3ee');
+  if (G.phase === 'demo') drawDemo(performance.now() - app.demoStart);
+  if (G.phase === 'countdown') render();   // 3,2,1 소리를 정확한 타이밍에
+}
+
+// ---------------------------------------------------------------------
+// 9. SVG 막대인간 데모 애니메이션
+// ---------------------------------------------------------------------
+//  각도는 "아래 방향 = 0도", 몸 바깥쪽으로 + (90 = 옆으로 수평, 180 = 위로)
+const DEF_POSE = { tilt: 0, hx: 0, ts: 1, la: [10, 5], ra: [10, 5], ll: [4, 2, 1], rl: [4, 2, 1] };
+function figurePoints(sp) {
+  const s = { ...DEF_POSE, ...sp };
+  const rad = d => d * Math.PI / 180;
+  const TH = 42, SH = 40, UA = 32, FA = 30, TORSO = 58, GROUND = 206;
+  const legV = l => Math.cos(rad(l[0])) * TH * (l[2] ?? 1) + Math.cos(rad(l[1])) * SH;
+  const hipY = GROUND - Math.max(legV(s.ll), legV(s.rl));
+  const hc = { x: 100 + s.hx, y: hipY };
+  const t = rad(s.tilt);
+  const up = { x: Math.sin(t), y: -Math.cos(t) }, side = { x: Math.cos(t), y: Math.sin(t) };
+  const neck = { x: hc.x + up.x * TORSO * s.ts, y: hc.y + up.y * TORSO * s.ts };
+  const head = { x: neck.x + up.x * 19, y: neck.y + up.y * 19 };
+  const off = (o, v, k) => ({ x: o.x + v.x * k, y: o.y + v.y * k });
+  const lS = off(neck, side, -17), rS = off(neck, side, 17), lH = off(hc, side, -10), rH = off(hc, side, 10);
+  const limb = (o, dir, a, L) => ({ x: o.x + dir * Math.sin(rad(a)) * L, y: o.y + Math.cos(rad(a)) * L });
+  const lE = limb(lS, -1, s.la[0], UA), lW = limb(lE, -1, s.la[1], FA);
+  const rE = limb(rS, 1, s.ra[0], UA), rW = limb(rE, 1, s.ra[1], FA);
+  const lK = limb(lH, -1, s.ll[0], TH * (s.ll[2] ?? 1)), lA = limb(lK, -1, s.ll[1], SH);
+  const rK = limb(rH, 1, s.rl[0], TH * (s.rl[2] ?? 1)), rA = limb(rK, 1, s.rl[1], SH);
+  return { hc, neck, head, lS, rS, lH, rH, lE, lW, rE, rW, lK, lA, rK, rA };
+}
+function lerpPose(a, b, k) {
+  const A = { ...DEF_POSE, ...a }, B = { ...DEF_POSE, ...b }, out = {};
+  for (const key of Object.keys(DEF_POSE)) {
+    const va = A[key], vb = B[key];
+    if (Array.isArray(va)) out[key] = [0, 1, 2].map(i => (va[i] ?? 1) + ((vb[i] ?? 1) - (va[i] ?? 1)) * k);
+    else out[key] = va + (vb - va) * k;
+  }
+  return out;
+}
+let demoBuiltFor = null;
+function buildDemoSvg() {
+  $('demo-svg').innerHTML = `
+    <line x1="20" y1="208" x2="180" y2="208" stroke="#3f3f46" stroke-width="3" stroke-linecap="round"/>
+    <g id="fig" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" style="filter: drop-shadow(0 0 6px rgba(52,211,153,.7))">
+      ${['torso', 'sh', 'hp', 'la1', 'la2', 'ra1', 'ra2', 'll1', 'll2', 'rl1', 'rl2'].map(id => `<line id="fg-${id}"/>`).join('')}
+      <circle id="fg-head" r="14" fill="#09090b"/>
+    </g>`;
+}
+function drawDemo(t) {
+  const ex = curEx();
+  if (demoBuiltFor !== 'svg') { buildDemoSvg(); demoBuiltFor = 'svg'; }
+  const fr = ex.frames, seg = 700;
+  const i = Math.floor(t / seg) % fr.length, k0 = (t % seg) / seg;
+  const k = k0 < 0.5 ? 4 * k0 * k0 * k0 : 1 - Math.pow(-2 * k0 + 2, 3) / 2;   // ease-in-out
+  const p = figurePoints(lerpPose(fr[i], fr[(i + 1) % fr.length], k));
+  const L = (id, a, b) => { const e = document.getElementById('fg-' + id); if (!e) return; e.setAttribute('x1', a.x); e.setAttribute('y1', a.y); e.setAttribute('x2', b.x); e.setAttribute('y2', b.y); };
+  L('torso', p.neck, p.hc); L('sh', p.lS, p.rS); L('hp', p.lH, p.rH);
+  L('la1', p.lS, p.lE); L('la2', p.lE, p.lW); L('ra1', p.rS, p.rE); L('ra2', p.rE, p.rW);
+  L('ll1', p.lH, p.lK); L('ll2', p.lK, p.lA); L('rl1', p.rH, p.rK); L('rl2', p.rK, p.rA);
+  const h = document.getElementById('fg-head'); h.setAttribute('cx', p.head.x); h.setAttribute('cy', p.head.y);
+}
+
+// ---------------------------------------------------------------------
+// 10. 설정 모달 (방장만 조작, 게스트는 실시간 구경)
+// ---------------------------------------------------------------------
+function buildSetupStatic() {
+  $('opt-rounds').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="seg" data-rounds="${n}">${n}라운드</button>`).join('');
+  $('opt-rest').innerHTML = [15, 30, 60].map(n => `<button class="seg" data-rest="${n}">${n}초</button>`).join('');
+  $('opt-min').innerHTML = [0, 1, 2, 3, 4, 5, 10].map(n => `<option value="${n}">${n}</option>`).join('');
+  $('opt-sec').innerHTML = [0, 10, 15, 20, 30, 40, 45, 50].map(n => `<option value="${n}">${String(n).padStart(2, '0')}</option>`).join('');
+  $('bet-presets').innerHTML = BETS.slice(0, 6).map(b => `<button class="chip hover:bg-zinc-800" data-bet="${esc(b)}">${esc(b)}</button>`).join('');
+
+  // ---- 방장 조작 이벤트 ----
+  const host = fn => e => { if (isHost() && G.phase === 'setup') fn(e); };
+  $('opt-rounds').addEventListener('click', host(e => { const n = +e.target.dataset.rounds; if (!n) return; G.config.rounds = n; sync(); }));
+  $('opt-rest').addEventListener('click', host(e => { const n = +e.target.dataset.rest; if (!n) return; G.config.rest = n; sync(); }));
+  $('opt-exercises').addEventListener('change', host(e => { const i = +e.target.dataset.idx; if (isNaN(i)) return; G.config.exercises[i] = e.target.value; sync(); }));
+  const timeChange = host(() => { G.config.timeLimit = (+$('opt-min').value) * 60 + (+$('opt-sec').value); sync(); });
+  $('opt-min').addEventListener('change', timeChange); $('opt-sec').addEventListener('change', timeChange);
+  $('opt-use-time').addEventListener('change', host(e => { G.config.useTime = e.target.checked; sync(); }));
+  $('opt-use-target').addEventListener('change', host(e => { G.config.useTarget = e.target.checked; sync(); }));
+  $('opt-target').addEventListener('input', host(e => { const n = Math.max(1, Math.min(300, parseInt(e.target.value) || 0)); if (n) { G.config.target = n; sync(); } }));
+  $('opt-bet').addEventListener('input', host(e => { G.config.bet = e.target.value.slice(0, 60); sync(); }));
+  $('btn-dice').addEventListener('click', host(() => {
+    const pool = BETS.filter(b => b !== G.config.bet);
+    G.config.bet = pool[Math.floor(Math.random() * pool.length)];
+    $('opt-bet').value = G.config.bet;
+    const d = $('dice-icon'); d.classList.remove('dice-roll'); void d.offsetWidth; d.classList.add('dice-roll');
+    Sound.tone(880, 0.06, { type: 'square', vol: 0.08 }); Sound.tone(1175, 0.08, { type: 'square', vol: 0.08, when: 0.08 });
+    sync();
+  }));
+  $('bet-presets').addEventListener('click', host(e => { const b = e.target.closest('[data-bet]')?.dataset.bet; if (!b) return; G.config.bet = b; $('opt-bet').value = b; sync(); }));
+  $('btn-prev').addEventListener('click', host(() => { if (G.setupStep > 1) { G.setupStep--; app.setupBuiltFor = null; sync(); } }));
+  $('btn-next').addEventListener('click', host(() => {
+    if (G.setupStep === 2 && !G.config.useTime && !G.config.useTarget) return toast('시간 제한이나 목표 횟수 중 하나는 꼭 골라 주세요!', 'error');
+    if (G.setupStep === 2 && G.config.useTime && G.config.timeLimit < 10) return toast('시간 제한은 10초 이상으로 해 주세요.', 'error');
+    if (G.setupStep < 3) { G.setupStep++; app.setupBuiltFor = null; sync(); return; }
+    if (!G.config.bet.trim()) { G.config.bet = BETS[Math.floor(Math.random() * BETS.length)]; toast('내기가 비어 있어서 주사위가 대신 골랐어요 🎲'); }
+    startGame();
+  }));
+}
+
+function ruleText(c) {
+  const t = fmt(c.timeLimit * 1000);
+  if (c.useTime && c.useTarget) return `⏱️ ${t} 안에 <b>${c.target}회</b>를 먼저 채우면 바로 승리! 둘 다 못 채우면 시간 끝났을 때 더 많이 한 사람이 이겨요. (같으면 무승부)`;
+  if (c.useTarget) return `🎯 <b>${c.target}회</b>를 먼저 채우는 사람이 바로 승리!`;
+  if (c.useTime) return `⏱️ <b>${t}</b> 동안 더 많이 한 사람이 승리! (같으면 무승부)`;
+  return '⚠️ 시간 제한이나 목표 횟수 중 하나는 골라야 해요.';
+}
+
+function renderSetup() {
+  const c = G.config, host = isHost();
+  const editable = host;
+  // 단계 표시
+  document.querySelectorAll('#setup-modal [data-step]').forEach(el => show(el, +el.dataset.step === G.setupStep));
+  [...$('setup-dots').children].forEach((d, i) => d.className = `w-8 h-2 rounded-full ${i < G.setupStep ? 'bg-emerald-400' : 'bg-zinc-700'}`);
+  setText($('setup-who'), host ? `${G.names.guest}도 이 화면을 실시간으로 보고 있어요 👀` : `${G.names.host}(방장)이 대결을 설정하고 있어요.`);
+  show('btn-prev', host); show('btn-next', host);
+  $('btn-prev').style.visibility = host && G.setupStep > 1 ? 'visible' : 'hidden';
+  show('setup-guest-note', !host);
+  setText($('btn-next'), G.setupStep < 3 ? '다음 →' : '🔥 대결 시작!');
+
+  // 버튼형 선택
+  document.querySelectorAll('#opt-rounds .seg').forEach(b => { b.classList.toggle('on', +b.dataset.rounds === c.rounds); b.disabled = !editable; });
+  document.querySelectorAll('#opt-rest .seg').forEach(b => { b.classList.toggle('on', +b.dataset.rest === c.rest); b.disabled = !editable; });
+
+  // 라운드별 운동 select (라운드 수가 바뀌면 다시 만들기)
+  const box = $('opt-exercises');
+  if (box.childElementCount !== c.rounds) {
+    box.innerHTML = Array.from({ length: c.rounds }, (_, i) => `
+      <label class="flex items-center gap-3"><span class="w-20 text-sm font-bold text-zinc-400">${i + 1}라운드</span>
+        <select class="field flex-1" data-idx="${i}">${EXERCISES.map((e, n) => `<option value="${e.id}">${n + 1}. ${e.ko} (${e.en})</option>`).join('')}</select></label>`).join('');
+  }
+  box.querySelectorAll('select').forEach(s => { const v = c.exercises[+s.dataset.idx]; if (s.value !== v && document.activeElement !== s) s.value = v; s.disabled = !editable; });
+
+  // 2단계
+  const setVal = (el, v) => { if (document.activeElement !== el || !host) { if (String(el.value) !== String(v)) el.value = v; } el.disabled = !editable; };
+  $('opt-use-time').checked = c.useTime; $('opt-use-time').disabled = !editable;
+  $('opt-use-target').checked = c.useTarget; $('opt-use-target').disabled = !editable;
+  setVal($('opt-min'), Math.floor(c.timeLimit / 60));
+  setVal($('opt-sec'), c.timeLimit % 60);
+  setVal($('opt-target'), c.target);
+  $('opt-min').disabled = $('opt-sec').disabled = !editable || !c.useTime;
+  $('opt-target').disabled = !editable || !c.useTarget;
+  $('rule-text').innerHTML = ruleText(c);
+
+  // 3단계
+  setVal($('opt-bet'), c.bet);
+  $('btn-dice').disabled = !editable;
+  $('bet-presets').querySelectorAll('button').forEach(b => b.disabled = !editable);
+}
+
+// ---------------------------------------------------------------------
+// 11. 화면 그리기 (render)
+// ---------------------------------------------------------------------
+function enterArena() {
+  show('lobby', false);
+  show('arena', true);
+  buildPanels();
+  attachLocalVideo();
+  if (app._pendingRemote) attachRemoteVideo(app._pendingRemote);
+  if (app.solo) {
+    setText(P('guest', 'placeholder'), '🐞 혼자 테스트 모드\n상대 화면 없음 (디버그 +1 버튼으로 게스트 점수를 올려 보세요)');
+    P('guest', 'placeholder').style.whiteSpace = 'pre-line';
+  }
+  if (!app.localStream) setText(P(app.role, 'placeholder'), '📷 카메라 없이 진행 중 (디버그 모드)');
+  show('btn-debug-toggle', true);
+  if (app.solo) { app.debug = true; show('debug-panel', true); }
+  render();
+}
+
+function onPhaseEnter(phase) {
+  const now = performance.now();
+  switch (phase) {
+    case 'setup':
+      show('final-modal', false);
+      break;
+    case 'demo':
+      app.demoStart = now;
+      app.localReps = 0; counter.reset();
+      break;
+    case 'calibrate':
+      app.myReady = false; app.readySince = 0; app.bodyCheck = null;
+      if (!isHost()) send({ t: 'ready', v: false });
+      break;
+    case 'countdown':
+      app.localReps = 0; counter.reset(); app.oppLead = false; app.lastCountLabel = null;
+      break;
+    case 'play':
+      app.playStartAt = now; app.localReps = 0; counter.reset();
+      break;
+    case 'roundEnd':
+      if (G.lastWinner === app.role) Sound.roundWin();
+      else if (G.lastWinner === 'tie') Sound.beep();
+      else Sound.roundLose();
+      break;
+    case 'final':
+      if (G.finalWinner === app.role) { Sound.fanfare(); celebrate(); }
+      else if (G.finalWinner === 'tie') Sound.roundWin();
+      else Sound.lose();
+      break;
+  }
+}
+
+function celebrate() {
+  if (typeof confetti !== 'function') return;
+  const end = Date.now() + 3500;
+  const colors = ['#34d399', '#22d3ee', '#fbbf24', '#fb7185', '#ffffff'];
+  (function frame() {
+    confetti({ particleCount: 6, angle: 60, spread: 70, origin: { x: 0, y: 0.7 }, colors });
+    confetti({ particleCount: 6, angle: 120, spread: 70, origin: { x: 1, y: 0.7 }, colors });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+  setTimeout(() => confetti({ particleCount: 180, spread: 120, origin: { y: 0.45 }, colors }), 300);
+}
+
+const PHASE_LABEL = { setup: '⚙️ 설정 중', demo: '📺 동작 미리보기', calibrate: '🧍 전신 확인', countdown: '⏳ 곧 시작!', play: '🔥 대결 중!', roundEnd: '😮‍💨 휴식', final: '🏆 결과 발표' };
+
+function render() {
+  if (G.phase === 'lobby') return;
+  if (G.seq !== app.seenSeq) { app.seenSeq = G.seq; onPhaseEnter(G.phase); }
+
+  const me = app.role, op = other(me), c = G.config, ph = G.phase;
+  const ex = curEx();
+  const inGame = ['demo', 'calibrate', 'countdown', 'play', 'roundEnd'].includes(ph);
+
+  // ---- 헤더
+  setText($('hdr-round'), `Round ${Math.min(G.round + 1, c.rounds)} / ${c.rounds}`);
+  setText($('hdr-ex'), inGame || ph === 'final' ? `🏃 ${ex.ko}` : '운동 고르는 중');
+  setText($('hdr-phase'), PHASE_LABEL[ph] || '');
+  let timer = '--:--';
+  if (ph === 'play') timer = c.useTime ? fmt(remain()) : fmt(performance.now() - app.playStartAt);
+  else if (ph === 'demo' || ph === 'roundEnd' || ph === 'countdown') timer = fmt(remain());
+  else if (ph === 'setup' && c.useTime) timer = fmt(c.timeLimit * 1000);
+  const tEl = $('hdr-timer');
+  setText(tEl, timer);
+  tEl.classList.toggle('text-rose-400', ph === 'play' && c.useTime && remain() <= 10000);
+  setText($('hdr-bet-text'), c.bet || '아직 안 정했어요');
+
+  // ---- 좌우 패널
+  const repsOf = side => (side === me ? app.localReps : G.reps[side]);
+  const myReps = repsOf(me), opReps = repsOf(op);
+  for (const side of ['host', 'guest']) {
+    const panel = $('panel-' + side); if (!panel) continue;
+    const reps = repsOf(side);
+    setText(P(side, 'name'), G.names[side]);
+    show(P(side, 'me'), side === me);
+    setText(P(side, 'stars'), '⭐'.repeat(G.roundWins[side]) || '');
+    setText(P(side, 'reps'), reps);
+    setText(P(side, 'target'), c.useTarget ? `/ ${c.target}회` : '회');
+    const denom = c.useTarget ? c.target : Math.max(10, myReps, opReps);
+    P(side, 'bar').style.width = `${Math.min(100, (reps / denom) * 100)}%`;
+    // 힌트
+    let hint = '';
+    if (side === me && ph === 'play') hint = !app.landmarker ? (app.poseError ? 'AI 인식 꺼짐 (디버그로 테스트)' : 'AI 준비 중...') : counter.state === 'ACTIVE' ? ex.hintA : ex.hintR;
+    else if (side === op && ph === 'play') hint = reps > myReps ? '앞서가는 중 😤' : reps < myReps ? '뒤쫓는 중 💦' : '막상막하!';
+    setText(P(side, 'hint'), hint);
+    // 상태칩
+    const st = P(side, 'status');
+    if (side === me && !app.landmarker && app.localStream) { show(st, true); setText(st, app.poseError ? '⚠️ AI 인식 실패' : '🤖 AI 불러오는 중...'); }
+    else show(st, false);
+    // 전신 인식 표시
+    const cal = P(side, 'calib');
+    if (ph === 'calibrate') {
+      show(cal, true);
+      const ready = side === me ? app.myReady : G.ready[side];
+      if (ready) cal.innerHTML = `<b class="text-emerald-300">✅ 전신 인식 완료! 준비됐어요</b>`;
+      else if (side === me) {
+        const bc = app.bodyCheck;
+        cal.innerHTML = `<b class="text-amber-200">🙆 뒤로 물러나서 전신을 보여 주세요</b><div class="flex flex-wrap gap-2 mt-2">${['어깨', '골반', '무릎', '발목'].map(k => `<span class="chip text-xs ${bc && bc[k] ? 'text-emerald-300' : 'text-zinc-500'}">${bc && bc[k] ? '✔' : '○'} ${k}</span>`).join('')}</div>`;
+      } else cal.innerHTML = `<b class="text-zinc-300">⏳ ${esc(G.names[side])} 전신 확인 중...</b>`;
+    } else show(cal, false);
+    // 최종 결과 때 패널 어둡게
+    const dim = P(side, 'dim');
+    if (ph === 'final' && G.finalWinner !== 'tie') {
+      show(dim, true);
+      const win = G.finalWinner === side;
+      dim.className = `absolute inset-0 grid place-items-center ${win ? 'bg-emerald-500/10' : 'bg-black/70'}`;
+      P(side, 'dimtext').className = `font-display text-5xl ${win ? 'text-emerald-300 neon-text' : 'text-rose-400 coral-text'}`;
+      setText(P(side, 'dimtext'), win ? 'WIN!' : 'LOSE...');
+    } else show(dim, false);
+    panel.classList.toggle('ring-emerald-400', ph === 'play' && reps > repsOf(other(side)));
+    panel.classList.toggle('ring-zinc-800', !(ph === 'play' && reps > repsOf(other(side))));
+  }
+
+  // ---- 역전 알림
+  if (ph === 'play') {
+    const lead = opReps > myReps;
+    if (lead && !app.oppLead) {
+      Sound.alert();
+      const f = P(op, 'flash'); f.classList.remove('flash-on'); void f.offsetWidth; f.classList.add('flash-on');
+    }
+    app.oppLead = lead;
+    show(P(op, 'lead'), lead);
+  } else { show(P('host', 'lead'), false); show(P('guest', 'lead'), false); }
+
+  // ---- 단계별 모달
+  show('setup-modal', ph === 'setup');
+  if (ph === 'setup') renderSetup();
+
+  show('demo-modal', ph === 'demo');
+  if (ph === 'demo') {
+    setText($('demo-round'), `ROUND ${G.round + 1} / ${c.rounds}`);
+    setText($('demo-title'), `${ex.ko}`);
+    setText($('demo-howto'), ex.howto);
+    const r = remain();
+    $('demo-bar').style.width = `${(r / DEMO_MS) * 100}%`;
+    setText($('demo-left'), Math.ceil(r / 1000));
+  }
+
+  show('calib-bar', ph === 'calibrate');
+
+  show('countdown', ph === 'countdown');
+  if (ph === 'countdown') {
+    const n = Math.ceil((remain() - 1000) / 1000);
+    const label = n >= 1 ? String(Math.min(3, n)) : 'START!';
+    if (label !== app.lastCountLabel) {
+      app.lastCountLabel = label;
+      const el = $('countdown-num');
+      el.textContent = label;
+      el.classList.toggle('text-cyan-300', label === 'START!');
+      el.classList.remove('count-num'); void el.offsetWidth; el.classList.add('count-num');
+      label === 'START!' ? Sound.go() : Sound.beep();
+    }
+  }
+
+  show('round-modal', ph === 'roundEnd');
+  if (ph === 'roundEnd') {
+    const res = G.results[G.results.length - 1] || { reps: { host: 0, guest: 0 }, winner: 'tie' };
+    setText($('rm-round'), `ROUND ${G.round + 1} 결과 · ${EX[res.ex]?.ko || ''}`);
+    const w = res.winner;
+    const wEl = $('rm-winner');
+    setText(wEl, w === 'tie' ? '🤝 무승부!' : `🎉 ${G.names[w]} 승리!`);
+    wEl.className = `font-display text-4xl mt-2 ${w === 'tie' ? 'text-zinc-200' : w === me ? 'text-emerald-300 neon-text' : 'text-rose-400 coral-text'}`;
+    setText($('rm-score'), `${G.names.host} ${res.reps.host} : ${res.reps.guest} ${G.names.guest}`);
+    setText($('rm-stars'), `라운드 승수  ${G.names.host} ${'⭐'.repeat(G.roundWins.host) || '0'}  ·  ${G.names.guest} ${'⭐'.repeat(G.roundWins.guest) || '0'}`);
+    const last = G.round + 1 >= c.rounds;
+    setText($('rm-next'), last ? '🏆 최종 결과 발표까지' : `다음 운동: ${EX[c.exercises[G.round + 1]].ko} · 숨 고르세요!`);
+    setText($('rm-timer'), fmt(remain()));
+    show('btn-skip-rest', isHost() && !last);
+  }
+
+  show('final-modal', ph === 'final');
+  if (ph === 'final') renderFinal();
+
+  // 디버그 패널
+  $('dbg-host').disabled = !isHost();   // 게스트 화면에서는 방장 점수를 못 올려요
+  setText($('dbg-info'), `단계: ${ph} · 나: ${me === 'host' ? '방장' : '게스트'}${app.solo ? ' · 혼자 테스트' : ''}${!app.landmarker ? ' · AI 꺼짐' : ''}`);
+}
+
+function renderFinal() {
+  const me = app.role, fw = G.finalWinner, c = G.config;
+  const big = $('final-big'), bg = $('final-bg'), betEl = $('final-bet');
+  const loser = fw === 'tie' ? null : other(fw);
+  if (fw === 'tie') {
+    big.textContent = 'DRAW!'; big.className = 'font-display win-text text-zinc-100';
+    bg.className = 'absolute inset-0 bg-black/80';
+    setText($('final-sub'), '🤝 완벽한 무승부! 둘 다 대단해요');
+    betEl.className = 'mt-6 mx-auto max-w-lg rounded-2xl p-5 text-lg font-bold bg-zinc-800/80 ring-1 ring-zinc-600';
+    betEl.innerHTML = `내기 「${esc(c.bet)}」는 다음 판으로 미뤄요!`;
+  } else if (fw === me) {
+    big.textContent = 'WIN!'; big.className = 'font-display win-text text-emerald-300 neon-text';
+    bg.className = 'absolute inset-0 bg-gradient-to-b from-emerald-900/70 via-black/80 to-black/90';
+    setText($('final-sub'), `🏆 ${G.names[me]} 최종 승리! 의지박약 탈출 성공!`);
+    betEl.className = 'mt-6 mx-auto max-w-lg rounded-2xl p-5 text-lg font-bold bg-amber-500/15 ring-1 ring-amber-400/60 text-amber-100';
+    betEl.innerHTML = `🎁 ${esc(G.names[loser])}에게 받을 것<br/><span class="text-2xl text-amber-300">「${esc(c.bet)}」</span>`;
+  } else {
+    big.textContent = 'LOSE...'; big.className = 'font-display win-text text-rose-400 coral-text';
+    bg.className = 'absolute inset-0 bg-black/90';
+    setText($('final-sub'), `😭 ${G.names[fw]}에게 졌어요... 다음엔 꼭 이기자!`);
+    betEl.className = 'mt-6 mx-auto max-w-lg rounded-2xl p-5 text-lg font-bold bg-rose-500/15 ring-2 ring-rose-500/70 text-rose-100';
+    betEl.innerHTML = `💸 ${esc(G.names[fw])}에게 갚아야 할 내기<br/><span class="text-3xl text-rose-300">「${esc(c.bet)}」</span>`;
+  }
+  const rows = G.results.map((r, i) => `<tr class="border-t border-zinc-800"><td class="py-1.5">R${i + 1}</td><td>${esc(EX[r.ex]?.ko || '')}</td><td class="font-mono">${r.reps.host} : ${r.reps.guest}</td><td>${r.winner === 'tie' ? '무승부' : esc(G.names[r.winner])}</td></tr>`).join('');
+  const html = `<table class="w-full text-left"><thead class="text-zinc-500"><tr><th>라운드</th><th>운동</th><th>${esc(G.names.host)} : ${esc(G.names.guest)}</th><th>승자</th></tr></thead><tbody>${rows}</tbody></table>`;
+  if ($('final-table').dataset.n !== String(G.results.length) + fw) { $('final-table').innerHTML = html; $('final-table').dataset.n = String(G.results.length) + fw; }
+  show('btn-rematch', isHost());
+  setText($('final-wait'), isHost() ? '' : `${G.names.host}(방장)이 다시 한판을 누르면 설정 화면으로 가요.`);
+}
+
+// 타이머 표시용 주기적 갱신
+setInterval(() => { if (app.role && G.phase !== 'lobby') render(); }, 200);
+
+// ---------------------------------------------------------------------
+// 12. 버튼 연결 & 시작
+// ---------------------------------------------------------------------
+$('btn-create').addEventListener('click', createRoom);
+$('btn-copy').addEventListener('click', async () => {
+  const v = $('invite-link').value;
+  try { await navigator.clipboard.writeText(v); toast('초대 링크를 복사했어요! 카톡으로 보내 주세요 📨', 'ok'); }
+  catch (e) { $('invite-link').select(); document.execCommand('copy'); toast('초대 링크를 복사했어요!', 'ok'); }
+});
+const roomParam = new URLSearchParams(location.search).get('room');
+if (roomParam) {
+  show('host-card', false); show('guest-card', true);
+  $('btn-join').addEventListener('click', () => joinRoom(roomParam.replace(/[^a-z0-9]/gi, '').slice(0, 16)));
+}
+$('btn-solo').addEventListener('click', async () => {
+  Sound.unlock();
+  app.role = 'host'; app.solo = true;
+  G.names.host = ($('host-name').value.trim() || '언니').slice(0, 8);
+  G.names.guest = '가상 동생';
+  try { await startCamera(); } catch (e) { toast('카메라 없이 디버그 모드로 진행해요. ' + (e?.name || ''), 'error', 5000); }
+  if (app.localStream) initPose();
+  G.phase = 'setup'; G.setupStep = 1; G.seq++;
+  enterArena();
+});
+$('btn-force').addEventListener('click', () => {
+  if (G.phase !== 'calibrate') return;
+  if (isHost()) startCountdown(); else { send({ t: 'force' }); toast('방장에게 시작 요청을 보냈어요'); }
+});
+$('btn-skip-rest').addEventListener('click', () => { if (isHost() && G.phase === 'roundEnd') nextRound(); });
+$('btn-rematch').addEventListener('click', () => {
+  if (!isHost()) return;
+  G.setupStep = 1; G.round = 0; G.results = []; G.roundWins = { host: 0, guest: 0 }; G.reps = { host: 0, guest: 0 }; G.finalWinner = null;
+  setPhase('setup', 0);
+});
+$('btn-debug-toggle').addEventListener('click', () => { app.debug = !app.debug; show('debug-panel', app.debug); });
+$('dbg-host').addEventListener('click', () => {
+  if (G.phase !== 'play') return toast('대결 중(START 이후)에만 +1이 돼요');
+  if (app.role === 'host') localRep();
+});
+$('dbg-guest').addEventListener('click', () => {
+  if (G.phase !== 'play') return toast('대결 중(START 이후)에만 +1이 돼요');
+  if (app.role === 'guest') localRep();
+  else { G.reps.guest++; popRep('guest'); if (!checkTarget()) sync(); }
+});
+
+buildSetupStatic();
+requestAnimationFrame(frameLoop);
+
+// 테스트용으로 바깥에서 볼 수 있게
+window.__battle = { app, get G() { return G; }, EX, figurePoints, makeGeo };
+</script>
+</body>
+</html>
