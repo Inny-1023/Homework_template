@@ -195,12 +195,12 @@
 
         .nav-tabs {
           width: 100%;
-          justify-content: space-between;
+          justify-content: flex-start;
         }
 
         .nav-item {
-          flex: 1;
-          padding: 8px 10px;
+          flex: 0 0 auto;
+          padding: 8px 11px;
           font-size: 13px;
           min-height: 38px;
           text-align: center;
@@ -218,6 +218,7 @@
 
       <nav class="nav-tabs" role="tablist">
         <button
+          id="tab-homework1"
           class="nav-item active"
           role="tab"
           data-target="Homework1"
@@ -226,6 +227,7 @@
           Homework1
         </button>
         <button
+          id="tab-snowman"
           class="nav-item"
           role="tab"
           data-target="Snowman"
@@ -234,6 +236,7 @@
           Snowman
         </button>
         <button
+          id="tab-homework3"
           class="nav-item"
           role="tab"
           data-target="Homework3"
@@ -242,6 +245,7 @@
           Homework3
         </button>
         <button
+          id="tab-fold-and-flow"
           class="nav-item"
           role="tab"
           data-target="fold-and-flow"
@@ -249,24 +253,48 @@
         >
           Fold and Flow
         </button>
+        <button
+          id="tab-jamae-homet"
+          class="nav-item"
+          role="tab"
+          data-target="자매 홈트 웹"
+          onclick="loadHomework('자매 홈트 웹', this)"
+        >
+          자매홈트 웹
+        </button>
       </nav>
     </header>
 
     <!-- 과제 뷰어 영역 -->
     <main id="stage">
-      <iframe id="viewer" src="Homework1/index.html" title="과제 뷰어"></iframe>
+      <iframe
+        id="viewer"
+        src="Homework1/index.html"
+        title="과제 뷰어"
+        allow="camera; microphone; autoplay; display-capture; fullscreen"
+      ></iframe>
     </main>
 
     <script>
-      // 메뉴 클릭 시 iframe에 해당 폴더의 index.html 로드 및 활성 탭 갱신
+      // 메뉴 클릭 시 iframe에 해당 폴더의 index.html 또는 지정 페이지 로드 및 활성 탭 갱신
+      let currentFolder = "Homework1";
+
       function loadHomework(folderName, element) {
         const viewer = document.getElementById("viewer");
-        const targetSrc = folderName + "/index.html";
+        let targetSrc = folderName + "/index.html";
+
+        if (folderName === "자매 홈트 웹" || folderName === "자매 홈트 웹") {
+          targetSrc = "자매 홈트 웹/sister_workout_web.html";
+        }
 
         // 활성화된 탭 스타일 갱신
         document.querySelectorAll(".nav-item").forEach(function (btn) {
           btn.classList.remove("active");
-          if (btn.getAttribute("data-target") === folderName) {
+          const target = btn.getAttribute("data-target");
+          if (
+            target === folderName ||
+            (folderName.includes("자매") && target && target.includes("자매"))
+          ) {
             btn.classList.add("active");
           }
         });
@@ -276,9 +304,10 @@
         }
 
         // 부드러운 전환 효과
-        if (viewer.getAttribute("src") !== targetSrc) {
+        if (currentFolder !== folderName) {
+          currentFolder = folderName;
           viewer.classList.add("loading");
-          viewer.src = targetSrc;
+          viewer.src = encodeURI(targetSrc);
           viewer.onload = function () {
             viewer.classList.remove("loading");
           };
