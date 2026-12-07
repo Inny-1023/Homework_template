@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PT-Hye 도큐멘테이션</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
+<style>
+/* VOICE  기말 프로젝트 아카이브: 앱과 같은 장난스러운 목소리, 내용은 차분하게
+   IDEA   PT-Hye 앱 자체의 오락실 화면. 앱의 키치 아케이드 + 네오 브루탈리즘 디자인을 그대로 씀
+   PICTURE 첫 화면에 대결 중인 화면 분할 아레나 그림 (언니 라임 / 동생 핑크, 내기 띠)
+   COLOUR 바탕 #12111A, 라임 #CCFF00, 핑크 #FF2E93, 노랑 #FFE600, 종이색 #FFF8E7
+   TYPE   Archivo Black(영문 제목) + Pretendard(본문) + Galmuri11(라벨)
+   LAYOUT 제목 위, 아레나 그림 아래 / 이후 섹션은 띠 단위, 휴대폰에서는 한 줄로 */
+:root{color-scheme:dark;--bg:#12111A;--panel:#1C1A28;--p1:#CCFF00;--p2:#FF2E93;--pop:#FFE600;--ink:#0D0D12;--paper:#FFF8E7;--txt:#F4F1FF;--dim:#B9B4CF;--line:#36334A}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.65 'Pretendard','Pretendard Variable',system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px}
+img{max-width:100%}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.disp{font-family:'Archivo Black','Pretendard',sans-serif;letter-spacing:-.01em}
+.pix{font-family:'Galmuri11','Pretendard',monospace}
+h1{margin:0;font-size:clamp(56px,11vw,128px);line-height:.95}
+h2{font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0 0 18px;letter-spacing:-.02em;font-weight:900;text-wrap:balance}
+h3{font-size:20px;margin:0 0 6px;font-weight:800;line-height:1.3}
+p{margin:0 0 12px}
+.lede{font-size:clamp(17px,1.9vw,20px);max-width:62ch;color:var(--txt)}
+.sub{display:inline-block;background:var(--pop);color:var(--ink);font-weight:800;padding:4px 14px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);margin:14px 0 22px}
+.c1{color:var(--p1)}.c2{color:var(--p2)}.cy{color:var(--pop)}
+.t1{text-shadow:5px 5px 0 var(--ink),0 0 24px rgba(204,255,0,.5)}
+.t2{text-shadow:5px 5px 0 var(--ink),0 0 24px rgba(255,46,147,.55)}
+.ty{text-shadow:5px 5px 0 var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:rgba(18,17,26,.94);border-bottom:3px solid var(--ink);box-shadow:0 3px 0 var(--line)}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);overflow-x:auto;white-space:nowrap}
+nav a{flex:none;color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;padding:8px 12px;border:2px solid var(--line);border-radius:8px}
+nav a:hover,nav a:focus-visible{border-color:var(--p1);color:var(--p1);outline:none}
+.hero{padding-bottom:28px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:14px;font-weight:700;border:2px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--dim)}
+.arena{margin-top:28px;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:#0B0A12;border-radius:14px;overflow:hidden}
+.arena svg{display:block;width:100%;height:auto}
+.cap{font-size:14px;color:var(--dim);margin-top:12px}
+.play-link{display:inline-block;background:var(--p1);color:var(--ink);font-weight:900;text-decoration:none;padding:10px 18px;border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink)}
+.play-link:hover,.play-link:focus-visible{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);outline:none}
+.alt{background:var(--panel);border-block:3px solid var(--ink)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);border-radius:12px;padding:20px 22px}
+.card .tag{font-family:'Galmuri11',monospace;font-size:14px;font-weight:700;display:inline-block;padding:2px 10px;border:2px solid var(--ink);border-radius:6px;margin-bottom:10px}
+.card p:last-child{margin-bottom:0}
+.k1{background:var(--p1)}.k2{background:var(--p2);color:#fff}.ky{background:var(--pop)}
+.todo{border:2px dashed var(--pop);border-radius:10px;padding:12px 14px;margin-top:12px;color:var(--pop);background:rgba(255,230,0,.06);font-size:15px}
+.card .todo{color:#5c4a00;border-color:#b89a00;background:#fff3b0}
+.todo b{font-family:'Galmuri11',monospace}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:8px}
+.st{flex:1 1 130px;border:3px solid var(--ink);border-radius:10px;padding:12px;background:var(--bg);box-shadow:4px 4px 0 var(--ink)}
+.st b{display:block;font-size:17px}
+.st small{display:block;color:var(--dim);font-size:14px;line-height:1.4;margin-top:4px}
+.st.on{border-color:var(--p1);box-shadow:4px 4px 0 var(--p1)}
+.st .n{font-family:'Galmuri11',monospace;font-size:13px;color:var(--pop)}
+.loop{margin-top:14px;font-size:15px;color:var(--dim)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:2px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--pop);font-weight:800}
+td:first-child{font-weight:800;white-space:nowrap}
+.view{display:inline-block;font-size:13px;font-weight:800;padding:1px 8px;border-radius:5px;color:var(--ink);white-space:nowrap}
+.vs{background:var(--p2);color:#fff}.vf{background:var(--p1)}
+.note{font-size:15px;color:var(--dim);margin-top:14px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.feat .card h3{font-size:18px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.ph{border:3px dashed #5a5670;border-radius:12px;background:repeating-linear-gradient(135deg,#191723 0 14px,#1d1b29 14px 28px);aspect-ratio:16/10;display:grid;place-items:center;text-align:center;padding:12px;color:var(--dim)}
+.ph span{font-family:'Galmuri11',monospace;font-size:13px;border:2px solid #5a5670;border-radius:6px;padding:2px 8px;background:var(--bg)}
+.vid{display:block;width:100%;height:auto;aspect-ratio:2/1;background:#000;border:4px solid var(--ink);border-radius:12px;box-shadow:6px 6px 0 var(--ink)}
+.shot.wide{grid-column:1/-1}
+.shot img{display:block;width:100%;height:auto;border:4px solid var(--ink);border-radius:12px;box-shadow:6px 6px 0 var(--ink)}
+.shot figcaption{margin-top:8px;font-size:15px}
+.shot figcaption b{display:block}
+.shot figcaption small{color:var(--dim);font-size:14px}
+figure{margin:0}
+.ph.v{aspect-ratio:16/9}
+.ph.v .play{width:64px;height:64px;border-radius:50%;border:3px solid #5a5670;display:grid;place-items:center;margin:0 auto 10px}
+.ph.v .play::after{content:"";border-left:20px solid #5a5670;border-block:12px solid transparent;margin-left:6px}
+.fb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.fb ul{margin:10px 0 0;padding-left:18px}
+.fb li{margin-bottom:8px;font-size:15px;line-height:1.55}
+.fb li b{display:block;font-size:16px}
+.why{font-size:15px;color:#4a4560;border-bottom:2px dashed #cfc6ad;padding-bottom:10px}
+@media(max-width:980px){.fb{grid-template-columns:minmax(0,1fr)}}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.tl li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
+.when{font-family:'Galmuri11',monospace;font-size:14px;color:var(--pop);padding-top:20px}
+.when em{display:block;font-style:normal;color:var(--dim);font-size:13px}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ba div{border-radius:8px;padding:10px 12px;font-size:15px;line-height:1.5}
+.ba .b{background:#ebe4d2}.ba .a{background:#e6ffa3}
+.ba i{display:block;font-style:normal;font-weight:800;font-size:13px;margin-bottom:2px}
+.src{font-size:13px;font-weight:700;color:#5b5670;margin-top:10px}
+.stack{display:grid;gap:12px}
+.lib{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.lib div{border:2px solid var(--line);border-radius:10px;padding:12px 14px}
+.lib b{display:block}
+.lib small{color:var(--dim);font-size:14px}
+footer{border-top:3px solid var(--ink);background:var(--panel)}
+footer p{color:var(--dim);font-size:15px}
+@media(max-width:900px){.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.grid2,.ba{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:minmax(0,1fr);gap:4px}.when{padding-top:0}}
+@media(max-width:600px){table{font-size:14px}.ex thead{display:none}.ex tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.ex td{border:0;padding:3px 0}td:first-child{white-space:normal}}
+@media(prefers-reduced-motion:no-preference){.bob{animation:bob 1.6s ease-in-out infinite alternate}.bob2{animation:bob 1.1s ease-in-out infinite alternate-reverse}@keyframes bob{to{transform:translateY(10px)}}}
+</style>
+</head>
+<body>
+
+<nav aria-label="섹션 바로가기"><div class="scroll">
+  <a href="../index.html" style="border-color:var(--p1);color:var(--p1)">← PT-Hye 앱으로</a>
+  <a href="#concept">컨셉 · 대상 · 맥락</a>
+  <a href="#how">작동 방식</a>
+  <a href="#screens">화면 캡쳐</a>
+  <a href="#develop">피드백 · 개선 과정</a>
+  <a href="#video">실사용 영상</a>
+</div></nav>
+
+<header class="band hero"><div class="wrap">
+  <p class="pix cy" style="margin:0 0 10px">인터랙티브 디자인(2) 기말 프로젝트</p>
+  <h1 class="disp"><span class="c1 t1">PT</span><span class="cy ty">-</span><span class="c2 t2">Hye</span></h1>
+  <div class="sub">혜원아, 혜인아 운동하자 (ㅈㅂ)</div>
+  <p class="lede">떨어져 사는 작심삼일 자매가 각자 집에서 웹캠 앞에 서서, 내기를 걸고 홈트 대결을 벌이는 2인용 웹앱이다. 브라우저가 몸의 관절을 읽어 운동 횟수를 자동으로 세고, 이긴 사람은 미리 걸어 둔 내기를 받아 낸다.</p>
+  <div class="meta">
+    <span class="chip">2인 원격 대결</span><span class="chip">웹캠 자세 인식</span><span class="chip">서버 없는 P2P 연결</span><span class="chip">index.html 파일 하나</span>
+  </div>
+  <p style="margin:16px 0 0"><a class="play-link" href="../index.html">▶ 직접 해 보기</a></p>
+
+  <figure class="arena" aria-label="대결 중인 화면 분할 아레나 그림">
+    <svg viewBox="0 0 960 470" role="img" aria-label="왼쪽 언니는 옆모습 스쿼트 12회, 오른쪽 동생은 점핑 잭 9회, 위에는 라운드와 남은 시간, 내기 띠">
+      <defs>
+        <pattern id="tape" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="28" fill="#0D0D12"/></pattern>
+      </defs>
+      <rect width="960" height="470" fill="#0B0A12"/>
+      <!-- 헤더 -->
+      <rect x="0" y="0" width="960" height="56" fill="#1C1A28"/>
+      <text x="24" y="37" fill="#FFE600" font-family="Galmuri11,monospace" font-size="20">ROUND 2 / 3</text>
+      <text x="480" y="40" text-anchor="middle" fill="#F4F1FF" font-family="Archivo Black,sans-serif" font-size="30">00:41</text>
+      <text x="936" y="37" text-anchor="end" fill="#B9B4CF" font-family="Pretendard,sans-serif" font-size="18" font-weight="700">2 : 1 라운드 승</text>
+      <!-- 내기 띠 -->
+      <rect x="0" y="56" width="960" height="34" fill="#FFE600"/>
+      <rect x="0" y="56" width="960" height="34" fill="url(#tape)" opacity=".18"/>
+      <rect x="300" y="60" width="360" height="26" fill="#FFE600"/>
+      <text x="480" y="80" text-anchor="middle" fill="#0D0D12" font-family="Pretendard,sans-serif" font-size="18" font-weight="900">🚨 내기 · 딱밤 맞기 👉💥 🚨</text>
+      <!-- 왼쪽 패널: 언니 -->
+      <rect x="14" y="102" width="458" height="354" rx="12" fill="#17151F" stroke="#CCFF00" stroke-width="5"/>
+      <text x="34" y="138" fill="#CCFF00" font-family="Pretendard,sans-serif" font-size="20" font-weight="900">언니 · 방장</text>
+      <text x="440" y="250" text-anchor="end" fill="#CCFF00" stroke="#0D0D12" stroke-width="8" paint-order="stroke" font-family="Archivo Black,sans-serif" font-size="120">12</text>
+      <text x="440" y="282" text-anchor="end" fill="#B9B4CF" font-family="Galmuri11,monospace" font-size="16">/ 20회</text>
+      <g class="bob" stroke="#CCFF00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <circle cx="168" cy="206" r="19" fill="#17151F"/>
+        <path d="M176 226 L214 300"/>
+        <path d="M214 300 L292 302 L262 380"/>
+        <path d="M190 248 L272 260"/>
+        <path d="M262 380 L292 382"/>
+      </g>
+      <g fill="#FFF8E7"><circle cx="214" cy="300" r="6"/><circle cx="292" cy="302" r="6"/><circle cx="262" cy="380" r="6"/><circle cx="176" cy="226" r="6"/></g>
+      <text x="300" y="296" fill="#FFF8E7" font-family="Galmuri11,monospace" font-size="15">무릎 96°</text>
+      <rect x="34" y="420" width="418" height="16" rx="8" fill="#2A2738"/>
+      <rect x="34" y="420" width="251" height="16" rx="8" fill="#CCFF00"/>
+      <!-- +1 팝업 -->
+      <g transform="translate(318 150) rotate(-8)"><rect x="0" y="0" width="86" height="44" rx="6" fill="#CCFF00" stroke="#0D0D12" stroke-width="4"/><text x="43" y="31" text-anchor="middle" fill="#0D0D12" font-family="Archivo Black,sans-serif" font-size="22">+1!</text></g>
+      <!-- 오른쪽 패널: 동생 -->
+      <rect x="488" y="102" width="458" height="354" rx="12" fill="#17151F" stroke="#FF2E93" stroke-width="5"/>
+      <text x="926" y="138" text-anchor="end" fill="#FF2E93" font-family="Pretendard,sans-serif" font-size="20" font-weight="900">동생 · 게스트</text>
+      <text x="926" y="250" text-anchor="end" fill="#FF2E93" stroke="#0D0D12" stroke-width="8" paint-order="stroke" font-family="Archivo Black,sans-serif" font-size="120">9</text>
+      <text x="926" y="282" text-anchor="end" fill="#B9B4CF" font-family="Galmuri11,monospace" font-size="16">/ 20회</text>
+      <g class="bob2" stroke="#FF2E93" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <circle cx="636" cy="190" r="19" fill="#17151F"/>
+        <path d="M636 210 L636 292"/>
+        <path d="M636 226 L590 168 M636 226 L682 168"/>
+        <path d="M636 292 L586 382 M636 292 L686 382"/>
+      </g>
+      <g fill="#FFF8E7"><circle cx="590" cy="168" r="6"/><circle cx="682" cy="168" r="6"/><circle cx="586" cy="382" r="6"/><circle cx="686" cy="382" r="6"/><circle cx="636" cy="292" r="6"/></g>
+      <rect x="508" y="420" width="418" height="16" rx="8" fill="#2A2738"/>
+      <rect x="508" y="420" width="188" height="16" rx="8" fill="#FF2E93"/>
+    </svg>
+  </figure>
+  <p class="cap">대결 화면 재연 그림. 실제 화면은 <a class="cy" href="#screens">화면 캡쳐</a>에서 볼 수 있다.</p>
+</div></header>
+
+<section id="concept" class="band alt"><div class="wrap">
+  <h2>작심삼일 자매가 내기를 걸고 함께 꾸준히 운동하도록</h2>
+  <div class="grid3">
+    <div class="card"><span class="tag k1">컨셉</span>
+      <h3>원격 자매 홈트 대결 웹</h3>
+      <p>내기를 통해 홈트레이닝에 대한 의욕을 돋우고, 함께 힘내서 꾸준히 운동하게 만드는 원격 자매 홈트 대결 웹이다.</p>
+      <p>라운드마다 운동을 정하고, 먼저 목표 횟수를 채우거나 제한 시간 안에 더 많이 한 사람이 이긴다. 진 사람은 딱밤 맞기, 설거지 몰아주기 같은 내기를 갚아야 한다. 화면은 오락실 2P 대전 게임처럼 꾸며서 언니는 라임, 동생은 핑크로 누가 앞서는지 한눈에 보인다.</p>
+    </div>
+    <div class="card"><span class="tag k2">대상</span>
+      <h3>떨어져 사는 작심삼일 자매</h3>
+      <p>제작자 본인과 언니다. 두 사람은 떨어져 살고 있고, 둘 다 작심삼일이라 운동을 거의 하지 않는다.</p>
+      <p>그래서 언니가 방을 만드는 "방장", 동생이 초대 링크로 들어오는 "게스트"가 되어 각자 집에서 카메라 앞에 선다. 운동 기구나 앱 설치 없이 노트북이나 휴대폰과 링크 하나면 된다.</p>
+      <p>평소 둘이 자주 하는 놀리기 제스처, 언니가 좋아하는 캐릭터, 언니가 제안한 내기처럼 두 사람만의 요소를 곳곳에 넣었다.</p>
+    </div>
+    <div class="card"><span class="tag ky">맥락</span>
+      <h3>"꾸준히 운동하는 게 어려워"</h3>
+      <p>언니가 꾸준히 운동하는 게 어렵다고 한 말이 출발점이다. 혼자서는 금방 그만두게 되니, 내기를 걸고 서로 겨루면서 함께 힘내 꾸준히 운동하는 것을 목표로 삼았다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="how" class="band"><div class="wrap">
+  <h2>링크 하나로 시작해서, 내기를 갚을 때까지</h2>
+  <div class="flow">
+    <div class="st"><span class="n">로비</span><b>방 만들기</b><small>언니가 초대 링크를 복사해 보내면, 동생은 링크만 열어도 자동 입장</small></div>
+    <div class="st"><span class="n">설정 3단계</span><b>라운드 · 운동 · 내기</b><small>라운드 1~5, 휴식 15·30·60초, 시간 제한·목표 횟수, 🎲 내기 주사위. 저장한 세트로 바로 시작</small></div>
+    <div class="st on"><span class="n">14초</span><b>동작 미리보기</b><small>움직이는 막대인간 데모로 이번 라운드 운동을 보여 준다</small></div>
+    <div class="st on"><span class="n">1초 유지</span><b>전신 인식</b><small>어깨·골반·무릎·발목이 다 보이면 초록 테두리, 둘 다 준비되면 출발</small></div>
+    <div class="st on"><span class="n">3 · 2 · 1</span><b>START!</b><small>카운트다운 효과음과 화면 흔들림</small></div>
+    <div class="st on"><span class="n">대결</span><b>자동 카운팅</b><small>+1 팝업, 역전 배지, 20초 뒤부터 응원 캐릭터</small></div>
+    <div class="st"><span class="n">쉬는 시간</span><b>라운드 결과</b><small>라운드 승자 표시, 손동작으로 상대 놀리기</small></div>
+    <div class="st"><span class="n">최종</span><b>WIN · LOSE · TIE</b><small>이긴 쪽은 왕관과 폭죽, 진 쪽은 흑백 화면과 벌칙 카드</small></div>
+  </div>
+  <p class="loop">초록 테두리 단계(미리보기부터 대결까지)는 라운드마다 반복된다. 라운드 승수가 같으면 총 횟수로, 그것도 같으면 TIE로 끝난다.</p>
+
+  <div class="grid2" style="margin-top:34px">
+    <div>
+      <h3 style="font-size:22px">승리 조건</h3>
+      <p>목표 횟수만 켜면 먼저 채운 사람이 바로 이긴다. 시간 제한만 켜면 시간이 끝났을 때 더 많이 한 사람이 이긴다. 둘 다 켜면 시간 안에 먼저 목표를 채운 사람이 이기고, 아무도 못 채우면 더 많이 한 사람이 이긴다.</p>
+    </div>
+    <div>
+      <h3 style="font-size:22px">누가 심판인가</h3>
+      <p>게임 진행과 시간, 승패는 언니(방장) 브라우저가 정해서 동생 쪽에 보낸다. 횟수 세기는 각자 자기 브라우저에서 하고 숫자와 뼈대 좌표(1초에 약 12번)만 주고받는다.</p>
+    </div>
+  </div>
+
+  <h3 style="font-size:22px;margin-top:34px">운동 5가지와 1회 판정 기준</h3>
+  <p>모든 운동은 "시작 자세 → 동작 자세 → 시작 자세"로 돌아올 때 1회로 센다. 거리는 어깨너비를 기준으로 잰다.</p>
+  <div class="scroll"><table class="ex">
+    <thead><tr><th>운동</th><th>카메라</th><th>동작 자세로 인정</th><th>시작 자세로 인정</th></tr></thead>
+    <tbody>
+      <tr><td>스쿼트</td><td><span class="view vs">옆모습</span></td><td>무릎 100° 이하, 골반이 무릎 높이까지 내려옴</td><td>무릎 160° 이상</td></tr>
+      <tr><td>점핑 잭</td><td><span class="view vf">정면</span></td><td>두 손목이 코보다 위, 발 간격이 어깨너비의 1.5배 넘는다</td><td>손목이 골반 근처, 발 간격 1.1배 미만</td></tr>
+      <tr><td>사이드 니킥</td><td><span class="view vf">정면</span></td><td>한쪽 무릎이 골반 높이까지, 무릎 간격 1.3배 넘는다</td><td>두 발이 다시 바닥</td></tr>
+      <tr><td>스프링 사이드 펀치</td><td><span class="view vf">정면</span></td><td>한쪽 팔꿈치 150° 이상, 손목이 몸 중심에서 1.1배 밖</td><td>두 주먹이 어깨 앞 가드</td></tr>
+      <tr><td>사이드 런지</td><td><span class="view vf">정면</span></td><td>발 간격 1.8배 넘음, 한쪽 무릎 110° 이하, 반대쪽 155° 이상</td><td>발 간격 1.1배 미만, 두 무릎 160° 이상</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">잘못 세지 않도록 관절 신뢰도 0.6 미만인 프레임은 버리고, 조건이 2프레임 연속 맞아야 상태가 바뀌며, 한 번 센 뒤 0.4초 안에는 다시 세지 않는다. 스쿼트는 카메라에 가까운 쪽 어깨·골반·무릎·발목만 보고, 길이 기준도 어깨너비 대신 몸통 길이를 쓴다.</p>
+
+  <h3 style="font-size:22px;margin-top:34px">재미를 더하는 인터랙션</h3>
+  <div class="feat">
+    <div class="card"><h3>응원 캐릭터</h3><p>대결 20초 뒤부터 10~15초마다 캐릭터 8종 중 하나가 화면 위나 아래 가운데에서 튀어나와 4.5초 동안 응원한다. 말풍선과 함께 브라우저 음성(TTS)으로 "누나! 내가 응원해!" 같은 말을 읽어 준다.</p></div>
+    <div class="card"><h3>손동작 놀리기</h3><p>대결 중이 아닐 때 카메라에 👊 주먹, 🖕 가운뎃손가락, 👎 엄지 내림을 보여 주면 퍽퍽퍽, 비웃음, 야유 효과가 두 사람 화면에 같이 터진다. 한 번 터지면 3초 쉰다.</p></div>
+    <div class="card"><h3>역전과 결과 연출</h3><p>1회마다 화면 테두리가 번쩍이고 +1, NICE! 배지가 튄다. 점수가 뒤집히면 "역전!" 배지와 경고음이, 마지막엔 이긴 쪽에 팡파르와 폭죽, 진 쪽에 벌칙 카드가 뜬다.</p></div>
+    <div class="card"><h3>내기와 세트 저장</h3><p>내기는 직접 쓰거나 🎲로 12가지 중에서 뽑는다. 자주 쓰는 설정은 이름을 붙여 저장해 두고, 불러오면 설정을 건너뛰고 바로 시작 버튼으로 간다.</p></div>
+  </div>
+</div></section>
+
+<section id="screens" class="band alt"><div class="wrap">
+  <h2>화면 캡쳐</h2>
+  <p>실제로 두 사람이 각자 집에서 대결하며 찍은 화면이다. 앱이 진행되는 순서대로 놓았다.</p>
+  <div class="shots" id="shots"></div>
+</div></section>
+
+<section id="develop" class="band"><div class="wrap">
+  <h2>피드백 세 가지를 받고, 두 사람만의 대결로 다시 만들었다</h2>
+  <p class="lede" style="margin-bottom:24px">첫 버전을 보여 준 뒤 담당 교수님과 같은 클래스 학우들에게 받은 피드백, 그리고 그에 맞춰 바꾼 내용이다.</p>
+  <div class="fb">
+    <div class="card"><span class="tag k2">피드백 1</span>
+      <h3>"언니와 나 사이의 개인적인 요소가 부족하다"</h3>
+      <p class="why">첫 버전은 누구나 쓸 수 있는 평범한 홈트 대결 앱이었다.</p>
+      <ul>
+        <li><b>놀리기 제스처</b> 평소 언니와 자주 하는 👊 주먹, 🖕 가운뎃손가락, 👎 엄지 내림을 카메라가 알아보고, 퍽퍽퍽·비웃음·야유 효과를 두 사람 화면에 같이 터뜨린다.</li>
+        <li><b>언니가 좋아하는 캐릭터의 응원</b> 언니가 좋아하는 캐릭터들이 대결 중에 튀어나와 말풍선과 목소리로 응원한다. 노란 토끼는 "우라우라 이야하" 같은 전용 대사를 한다.</li>
+        <li><b>언니가 제안한 내기</b> 언니가 낸 내기들을 내기 옵션과 🎲 주사위 목록에 넣었다. 딱밤 맞기, 청소하기가 이때 추가됐다.</li>
+      </ul>
+    </div>
+    <div class="card"><span class="tag k1">피드백 2</span>
+      <h3>"UI가 좀 복잡하다"</h3>
+      <p class="why">어두운 피트니스 앱 화면에 안내 문장과 이름표가 많았다.</p>
+      <ul>
+        <li><b>아케이드 게임장 스타일</b> 운동을 더 playful하게 접하면 좋겠다고 느껴서, 오락실 2P 대전 게임처럼 바꿨다. 언니는 라임, 동생은 핑크, 노란 공사장 테이프 내기 띠, 거대한 횟수 숫자, 역전 배지, 왕관과 흑백 LOSE 도장이 들어갔다.</li>
+        <li><b>글씨 줄이기</b> 로비 소개 문장, 단계 표시, 영어 운동 이름, 긴 안내 문장을 지우고 짧게 줄였다.</li>
+        <li><b>흰 바탕 민트 디자인과 비교</b> 깔끔한 흰 바탕 버전도 만들어 비교해 본 뒤 아케이드 스타일로 확정했다. 제목 PT-Hye는 이때 정했다.</li>
+      </ul>
+    </div>
+    <div class="card"><span class="tag ky">피드백 3</span>
+      <h3>"세트 저장 기능을 추가하라"</h3>
+      <p class="why">대결할 때마다 라운드·운동·승리 조건·내기를 3단계에 걸쳐 다시 골라야 했다.</p>
+      <ul>
+        <li><b>세트 저장</b> 지금 설정을 이름 붙여 💾 저장하고 📂에서 불러온다. 같은 이름이면 덮어쓰고 🗑️로 지울 수 있다.</li>
+        <li><b>바로 시작</b> 저장한 세트를 고르면 설정 단계를 건너뛰고 "🔥 대결 시작!" 버튼이 있는 마지막 화면으로 바로 간다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-size:22px;margin:44px 0 6px">그 밖에 테스트하며 고친 것</h3>
+  <p style="color:var(--dim);margin-bottom:18px">직접 돌려 보면서 발견한 문제들이다. 날짜는 제작 기록 기준이다.</p>
+  <ol class="tl" id="tl"></ol>
+</div></section>
+
+<section id="video" class="band alt"><div class="wrap">
+  <h2>실사용 영상</h2>
+  <figure class="shot"><video class="vid" src="img/play.mp4" poster="img/play-poster.jpg" controls playsinline preload="metadata"></video></figure>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p class="disp" style="font-size:28px;color:var(--txt);margin-bottom:6px"><span class="c1">PT</span><span class="cy">-</span><span class="c2">Hye</span></p>
+  <p>인터랙티브 디자인(2) 기말 프로젝트 · 2026년 2학기</p>
+  <p style="color:var(--txt);font-size:17px;font-weight:700;margin:0">제작 김혜인 · 학번 C346054 · 담당 교수 이나림</p>
+  <p style="margin-top:8px">바로 해 보기 · <a class="cy" href="https://inny-1023.github.io/Homework_template/" style="overflow-wrap:anywhere">https://inny-1023.github.io/Homework_template/</a></p>
+</div></footer>
+
+<script>
+{
+  const shots = [
+    ['로비', '방장이 방을 만들면 이름, 초대 링크와 📋 복사 버튼, "기다리는 중..." 상태와 내 카메라 미리보기가 나온다.', 'img/lobby.jpg'],
+    ['게스트 초대 화면', '초대 링크를 연 게스트(2P) 쪽 첫 화면이다. "⚔️ 대결 입장하기" 버튼을 누르면 바로 게임 화면으로 이동된다.', 'img/guest.jpg'],
+    ['설정', '방장이 대결을 설정하는 화면이다. 맨 위에서 저장해 둔 세트("쫀득쿠키 사주기")를 고르거나 💾로 저장하고, 1단계에서 라운드 수(3), 휴식(15초), 라운드별 운동을 고른다. 오른쪽 위 막대 3개가 설정 3단계 중 지금 위치를 보여 준다.', 'img/setup.jpg'],
+    ['동작 미리보기', '라운드가 시작되기 전 14초 동안 이번 운동(점핑 잭)을 막대인간 애니메이션과 한 줄 설명으로 보여 준다. "전신이 보이게 뒤로!" 안내와 남은 시간 막대가 함께 나온다.', 'img/demo.jpg'],
+    ['전신 인식', '3라운드(사이드 런지) 시작 전 전신 인식 단계다. 1P 화면에는 어깨·골반·무릎·발목 체크가 모두 켜졌고, 2P는 "✅ 준비 완료" 상태다. 전신이 보이면 카메라 화면에 초록 테두리가 생기고, 둘 다 준비되면 카운트다운이 시작된다.', 'img/calib.jpg'],
+    ['대결 중', '1라운드 점핑 잭을 시작한 순간이다. 떨어져 사는 두 사람이 각자 집에서 카메라 앞에 섰고, 영상 위에 1P 라임·2P 핑크 뼈대, 목표 15회 카운터, 남은 시간 00:59, 내기 띠 "이번 주 설거지 몰아주기"가 보인다.', 'img/battle.jpg'],
+    ['응원 캐릭터', '화면 위 또는 아래에서 언니가 좋아하는 캐릭터가 랜덤으로 튀어나와 응원 문구와 목소리로 상대를 응원한다.', 'img/cheer.jpg'],
+    ['손동작 놀리기', '평소 언니와 자주 하는 👊 주먹, 🖕 가운뎃손가락, 👎 엄지 내림을 카메라가 알아보고, 퍽퍽퍽·비웃음·야유 효과를 두 사람 화면에 같이 터뜨린다.', 'img/taunt.jpg'],
+    ['최종 결과', '2라운드 대결이 끝난 뒤 이긴 쪽(혜인) 화면이다. 라운드는 1 대 1로 비겼지만 총 횟수가 28 대 27이라 혜인이 이겼다. 라운드 승수가 같으면 총 횟수로 가리는 규칙이 그대로 드러난 판이다. 진 쪽 화면은 어둡게 LOSE... 도장이 찍힌다.', 'img/final.jpg'],
+  ];
+  const filled = shots.filter(x => x[2]), empty = shots.filter(x => !x[2]);
+  document.getElementById('shots').innerHTML = [...filled, ...empty].map(([t, d, src]) => src
+    ? `<figure class="shot wide"><img src="${src}" alt="${t} 화면 캡쳐" loading="lazy"><figcaption><b>${t}</b><small>${d}</small></figcaption></figure>`
+    : `<figure class="shot"><div class="ph"><span>이미지 자리</span></div><figcaption><b>${t}</b><small>${d}</small></figcaption></figure>`).join('');
+
+  const tl = [
+    ['11.22', '첫 버전', '명세대로 첫 버전 완성', '처음 명세: 운동 9가지, 어두운 회색 바탕에 에메랄드색 피트니스 화면. 판정 숫자는 명세에 기준이 없어 임의로 정한 값이었다', '로비, P2P 연결, 화면 분할, 설정 3단계, 14초 데모, 9가지 운동 판정, 효과음과 폭죽까지 한 파일로 완성했다. 혼자 테스트 모드와 두 브라우저 연결로 끝까지 돌려 봤다', '제작 기록'],
+    ['11.30', '판정', '임의로 정한 판정 숫자 → 정확한 기준', '첫 버전 판정은 몸통 길이로 어림잡은 숫자였다', '구체적인 판정 기준을 담은 명세로 다시 대조해서, 모든 거리를 어깨너비 기준으로 바꾸고 관절 신뢰도 0.6 미만은 버리고 0.4초 쿨다운을 넣었다. 게스트는 링크만 열면 자동 입장하고, 전신이 보이면 초록 테두리가 생긴다', '명세 재대조'],
+    ['11.30', '재미', '응원 캐릭터 크기와 위치 조정', '처음엔 화면을 가리지 않게 작게 넣었는데 너무 작았고, 키우니 좌우 아래에서 횟수 숫자를 가렸다', '크기를 두 번 키운 뒤 등장 위치를 위·아래 가운데로 옮기고 게스트 숫자를 오른쪽 끝으로 옮겼다. 노란 토끼 3장을 추가해 8종이 됐다', '제작자 테스트 중 발견'],
+    ['11.30', '오류', '"카메라 권한을 켰는데도 켜라고 나와요"', '원인과 상관없이 똑같이 "권한을 켜세요"라고만 안내해서 원인을 알 수 없었다. 실제 원인은 미리보기 창 안에서 연 것이었다', '미리보기 창, 컴퓨터 설정, 허용 창 닫음, 다른 앱이 카메라 사용 중, https 아님을 나눠서 각각 다른 안내와 오류 코드를 보여 준다', '제작자 테스트 중 발견'],
+    ['11.30', '인식', '"인식이 잘 안 되는 운동이 있다" → 9개에서 5개로', '코드를 분석해 보니 팔이 몸을 가로지르거나 손이 무릎을 덮는 동작은 관절이 가려진다. 스쿼트는 정면에서 무릎이 덜 굽은 것처럼 보여 100°에 잘 닿지 않았다', '와이드 식스 리치, 밴딩 레터럴 잭, 투핸드 니터치, 투 암 사이드 런지를 빼고 5개만 남겼다. 스쿼트는 옆모습으로 판정하고, 옆으로 서면 어깨너비가 0이 되는 문제는 몸통 길이 기준으로 해결했다', '제작자 테스트 중 발견'],
+    ['12.01', '소리', '"목소리가 너무 안 어울린다"', '토끼 캐릭터를 귀엽게 하려고 여자 목소리와 "뾰로롱" 효과음을 넣었더니 어색했다', '효과음을 빼고 "누나! 내가 응원해!"와 같은 목소리로 통일하고, 음높이만 최고로 유지했다', '제작자 테스트 중 발견'],
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.getElementById('tl').innerHTML = tl.map(([d, k, t, b, a, s]) =>
+    `<li><div class="when">${d}<em>${k}</em></div><div class="card"><h3>${esc(t)}</h3><div class="ba"><div class="b"><i>관찰 · 문제</i>${esc(b)}</div><div class="a"><i>개선</i>${esc(a)}</div></div><div class="src">근거: ${esc(s)}</div></div></li>`).join('');
+}
+</script>
+</body>
+</html>
